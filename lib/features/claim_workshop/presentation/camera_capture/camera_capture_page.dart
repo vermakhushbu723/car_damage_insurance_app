@@ -69,7 +69,15 @@ class _CameraCapturePageState extends ConsumerState<CameraCapturePage> {
   @override
   void initState() {
     super.initState();
-    AppOrientation.lockLandscape();
+    // The 360-degree angles frame a whole vehicle, so they need landscape.
+    // Damage close-ups don't -- and forcing landscape for them stranded the
+    // app sideways after the shot (the page underneath had already locked
+    // portrait in its own initState, which never re-runs on pop).
+    if (_isDamageShot) {
+      AppOrientation.lockPortrait();
+    } else {
+      AppOrientation.lockLandscape();
+    }
     _init();
   }
 

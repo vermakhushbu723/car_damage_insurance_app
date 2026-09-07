@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/config/insurer_branding.dart';
+import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/orientation.dart';
@@ -102,7 +103,10 @@ class _InspectionDetailsPageState extends State<InspectionDetailsPage> {
           Column(
             children: [
               const AppHeader(),
-              const PageTitleBar(title: 'Inspection Details'),
+              PageTitleBar(
+                title: 'Inspection Details',
+                onBack: () => appBack(context, AppRoutes.documentUpload),
+              ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),

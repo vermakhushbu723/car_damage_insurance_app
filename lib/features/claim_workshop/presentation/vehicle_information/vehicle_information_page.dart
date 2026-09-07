@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/page_title_bar.dart';
 import '../../../../core/widgets/signature_pad.dart';
 import '../../state/claim_flow_provider.dart';
 
@@ -81,19 +83,9 @@ class _VehicleInformationPageState extends ConsumerState<VehicleInformationPage>
       body: Column(
         children: [
           const AppHeader(),
-          Container(
-            color: AppColors.bgPageTitle,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.of(context).maybePop(),
-                  child: const Text('‹', style: TextStyle(color: Colors.white, fontSize: 22)),
-                ),
-                const SizedBox(width: 12),
-                const Text('Vehicle Information', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-              ],
-            ),
+          PageTitleBar(
+            title: 'Vehicle Information',
+            onBack: () => appBack(context, AppRoutes.addOthersPhotos),
           ),
           Expanded(
             child: ListView(

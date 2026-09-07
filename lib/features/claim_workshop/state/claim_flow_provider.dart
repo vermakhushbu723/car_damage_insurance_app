@@ -8,6 +8,7 @@ import '../domain/workflow_option.dart';
 import 'claim_flow_state.dart';
 
 const _workflowOptionPrefKey = 'claim_workshop.workflow_option';
+const _surveySubmittedPrefKey = 'claim_workshop.survey_submitted';
 
 /// Owns the ClaimWorkshop session state. Port of the combined behavior of
 /// `vehicleSlice.js` + `workflowSlice.js` (Redux) and the sessionStorage /
@@ -110,6 +111,21 @@ class ClaimFlowNotifier extends StateNotifier<ClaimFlowState> {
       clearCustomerSignature: true,
       clearInspectorSignature: true,
     );
+  }
+
+  /// Records that this survey has been submitted, and reports whether it had
+  /// *already* been submitted before this call.
+  ///
+  /// Drives the two faces of the Submitted screen: a plain "SUBMITTED"
+  /// confirmation the first time, and the "this survey already has -- do you
+  /// want to submit repair & reinspection photos?" prompt when a submitted
+  /// case is opened again. Deliberately survives [resetSession], which only
+  /// clears the in-flight claim.
+  Future<bool> markSurveySubmitted() async {
+    final prefs = await SharedPreferences.getInstance();
+    final already = prefs.getBool(_surveySubmittedPrefKey) ?? false;
+    if (!already) await prefs.setBool(_surveySubmittedPrefKey, true);
+    return already;
   }
 
   /// Wipes the whole session (mirrors `localStorage.clear()` on the

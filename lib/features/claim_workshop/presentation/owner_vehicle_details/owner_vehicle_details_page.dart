@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
@@ -150,7 +151,10 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
       body: Column(
         children: [
           const AppHeader(),
-          const PageTitleBar(title: 'Owner & Vehicle Details'),
+          PageTitleBar(
+            title: 'Owner & Vehicle Details',
+            onBack: () => appBack(context, AppRoutes.claimStart),
+          ),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),

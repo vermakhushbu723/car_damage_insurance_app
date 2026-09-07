@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/orientation.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/page_title_bar.dart';
 import '../../data/vehicle_assets.dart';
 import '../../domain/vehicle_category.dart';
 import '../../domain/workflow_option.dart';
@@ -57,6 +59,12 @@ class AddDamagePhotosPage extends ConsumerStatefulWidget {
 }
 
 class _AddDamagePhotosPageState extends ConsumerState<AddDamagePhotosPage> {
+  /// Section prefix -> index of the reference shot the surveyor tapped.
+  /// Damage close-ups are taken *per portion*, so the capture button has to
+  /// know which portion of the side is being shot. Defaults to the first
+  /// reference so the button is never dead.
+  final Map<String, int> _selectedGuide = {};
+
   @override
   void initState() {
     super.initState();
@@ -71,10 +79,13 @@ class _AddDamagePhotosPageState extends ConsumerState<AddDamagePhotosPage> {
     final existing = _photosForPrefix(ref.read(claimFlowProvider).photos, prefix).length;
     final key = '$prefix-damage-${existing + 1}';
     await context.push(AppRoutes.cameraCapturePath(key));
+    // Whatever the camera route did to the orientation, this page is portrait.
+    await AppOrientation.lockPortrait();
   }
 
   Future<void> _addAdditionalPhoto(int nextIndex) async {
     await context.push(AppRoutes.cameraCapturePath('additional-damage-$nextIndex'));
+    await AppOrientation.lockPortrait();
   }
 
   void _removePhoto(String key) {
@@ -104,19 +115,9 @@ class _AddDamagePhotosPageState extends ConsumerState<AddDamagePhotosPage> {
       body: Column(
         children: [
           const AppHeader(),
-          Container(
-            color: AppColors.bgPageTitle,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.of(context).maybePop(),
-                  child: const Text('‹', style: TextStyle(color: Colors.white, fontSize: 22)),
-                ),
-                const SizedBox(width: 12),
-                const Text('Add Damage Photos', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-              ],
-            ),
+          PageTitleBar(
+            title: 'Add Damage Photos',
+            onBack: () => appBack(context, AppRoutes.photoCaptureSelection),
           ),
           Expanded(
             child: Container(
@@ -162,6 +163,8 @@ class _AddDamagePhotosPageState extends ConsumerState<AddDamagePhotosPage> {
                       guides: section.guides,
                       category: category,
                       photos: _photosForPrefix(photos, section.prefix).map((e) => e.value).toList(),
+                      selectedGuide: _selectedGuide[section.prefix] ?? 0,
+                      onSelectGuide: (i) => setState(() => _selectedGuide[section.prefix] = i),
                       onCapture: () => _addPhoto(section.prefix),
                     ),
                   Container(
@@ -239,6 +242,8 @@ class _PhotoSection extends StatelessWidget {
     required this.guides,
     required this.category,
     required this.photos,
+    required this.selectedGuide,
+    required this.onSelectGuide,
     required this.onCapture,
   });
 
@@ -246,6 +251,8 @@ class _PhotoSection extends StatelessWidget {
   final List<(String, String)> guides;
   final VehicleCategory category;
   final List<String> photos;
+  final int selectedGuide;
+  final ValueChanged<int> onSelectGuide;
   final VoidCallback onCapture;
 
   @override
@@ -267,36 +274,46 @@ class _PhotoSection extends StatelessWidget {
           // photos are taken -- the captured ones stack up underneath.
           Row(
             children: [
-              for (final (angleId, caption) in guides)
+              for (final (i, (angleId, caption)) in guides.indexed)
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(right: 6),
-                    child: Column(
-                      children: [
-                        Container(
-                          height: 54,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.borderInput),
+                    child: GestureDetector(
+                      onTap: () => onSelectGuide(i),
+                      child: Column(
+                        children: [
+                          Container(
+                            height: 54,
+                            decoration: BoxDecoration(
+                              color: i == selectedGuide ? const Color(0xFFE0F2FE) : const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: i == selectedGuide ? AppColors.primary : AppColors.borderInput,
+                                width: i == selectedGuide ? 2 : 1,
+                              ),
+                            ),
+                            padding: const EdgeInsets.all(4),
+                            child: Image.asset(
+                              VehicleAssets.angleImage(category, angleId),
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) =>
+                                  const Icon(Icons.directions_car, color: AppColors.textSecondary),
+                            ),
                           ),
-                          padding: const EdgeInsets.all(4),
-                          child: Image.asset(
-                            VehicleAssets.angleImage(category, angleId),
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) =>
-                                const Icon(Icons.directions_car, color: AppColors.textSecondary),
+                          const SizedBox(height: 3),
+                          Text(
+                            caption,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: i == selectedGuide ? FontWeight.bold : FontWeight.normal,
+                              color: i == selectedGuide ? AppColors.primary : AppColors.textSecondary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          caption,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -343,7 +360,7 @@ class _PhotoSection extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               child: Text(
-                photos.isNotEmpty ? '+ Add Photo' : 'Capture',
+                'Capture ${guides[selectedGuide.clamp(0, guides.length - 1)].$2}',
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               ),
             ),

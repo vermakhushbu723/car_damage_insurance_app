@@ -152,20 +152,43 @@ class _PhotoCaptureSelectionPageState extends ConsumerState<PhotoCaptureSelectio
               final circleSize = (vmin * 0.135).clamp(46.0, 76.0);
               final centerImage = VehicleAssets.centerImage(category);
 
+              // Both the vehicle and the marker ring are laid out inside the
+              // SAME inset rect. Insetting only the markers (an earlier fix
+              // for clipped edge labels) kept the car centred in the outer
+              // box, which is what threw every marker off its intended spot
+              // relative to the vehicle.
+              final marginX = circleSize / 2 + _labelGap + _sideLabelWidth;
+              final marginY = circleSize / 2 + _labelGap + _labelHeight + 4;
+              final iw = w - 2 * marginX;
+              final ih = h - 2 * marginY;
+
               return Stack(
                 children: [
-                  Center(
-                    child: Image.asset(
-                      centerImage,
-                      fit: BoxFit.contain,
-                      height: h * 0.54,
-                      width: w * 0.46,
-                      errorBuilder: (_, _, _) => const Icon(Icons.directions_car, size: 96),
+                  Positioned(
+                    left: marginX,
+                    top: marginY,
+                    width: iw,
+                    height: ih,
+                    // Markers sit on the rim of this rect, so their circles and
+                    // captions spill into the margin -- that margin is exactly
+                    // why nothing gets clipped.
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Center(
+                          child: Image.asset(
+                            centerImage,
+                            fit: BoxFit.contain,
+                            height: ih * 0.54,
+                            width: iw * 0.46,
+                            errorBuilder: (_, _, _) => const Icon(Icons.directions_car, size: 96),
+                          ),
+                        ),
+                        for (final point in photoPoints)
+                          _buildMarker(point, iw, ih, circleSize, flow),
+                      ],
                     ),
                   ),
-                  for (final point in photoPoints)
-                    _buildMarker(point, w, h, circleSize, flow),
-                  // (markers are laid out inside a safe rect -- see _buildMarker)
                   Positioned(
                     bottom: 0,
                     right: 0,
@@ -193,7 +216,7 @@ class _PhotoCaptureSelectionPageState extends ConsumerState<PhotoCaptureSelectio
   }
 
   /// Geometry of a marker's caption, used both to place the caption and to
-  /// reserve the space a marker needs so nothing is ever clipped.
+  /// reserve the room a marker needs so nothing is ever clipped.
   static const double _sideLabelWidth = 84;
   static const double _labelGap = 5;
   static const double _labelHeight = 15;
@@ -203,14 +226,8 @@ class _PhotoCaptureSelectionPageState extends ConsumerState<PhotoCaptureSelectio
     final isDone = isVideo ? flow.walkAroundVideoPath != null : flow.photos.containsKey(point.id);
     final color = isDone ? const Color(0xFF22C55E) : const Color(0xFF3B82F6);
 
-    // The fractions below are laid out inside an inset rect rather than the
-    // raw box, so a point at 0% / 100% still leaves room for its circle AND
-    // its label. Without this the edge points (Video, Odometer, Chassis
-    // Number, LH Side) had their labels clipped off the screen.
-    final marginX = circleSize / 2 + _labelGap + _sideLabelWidth;
-    final marginY = circleSize / 2 + _labelGap + _labelHeight + 4;
-    final cx = marginX + point.left * (w - 2 * marginX);
-    final cy = marginY + point.top * (h - 2 * marginY);
+    final cx = point.left * w;
+    final cy = point.top * h;
 
     return Positioned(
       left: cx - circleSize / 2,

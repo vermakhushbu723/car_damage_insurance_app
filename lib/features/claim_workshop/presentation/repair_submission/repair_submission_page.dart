@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/services/media_storage_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/page_title_bar.dart';
 import '../../state/claim_flow_provider.dart';
 
 const _totalExpected = 12;
@@ -91,19 +93,9 @@ class _RepairSubmissionPageState extends ConsumerState<RepairSubmissionPage> {
           Column(
             children: [
               const AppHeader(),
-              Container(
-                color: AppColors.bgPageTitle,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.of(context).maybePop(),
-                      child: const Text('‹', style: TextStyle(color: Colors.white, fontSize: 24)),
-                    ),
-                    const SizedBox(width: 12),
-                    const Text('Add Damage Photos', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 22)),
-                  ],
-                ),
+              PageTitleBar(
+                title: 'Add Damage Photos',
+                onBack: () => appBack(context, AppRoutes.reinspectionPhotos),
               ),
               Expanded(
                 child: ListView(

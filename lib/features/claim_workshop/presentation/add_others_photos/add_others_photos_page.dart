@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/orientation.dart';
@@ -71,6 +72,8 @@ class _AddOthersPhotosPageState extends ConsumerState<AddOthersPhotosPage> {
 
   Future<void> _capture(String key) async {
     await context.push(AppRoutes.cameraCapturePath(key));
+    // Whatever the camera route did to the orientation, this page is portrait.
+    await AppOrientation.lockPortrait();
   }
 
   String _nextSlotKey(_Card card, Map<String, String> photos) {
@@ -94,7 +97,7 @@ class _AddOthersPhotosPageState extends ConsumerState<AddOthersPhotosPage> {
       body: Column(
         children: [
           const AppHeader(),
-          PageTitleBar(title: 'Add Others Photos', onBack: () => Navigator.of(context).maybePop()),
+          PageTitleBar(title: 'Add Others Photos', onBack: () => appBack(context, AppRoutes.photoCaptureSelection)),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(16),

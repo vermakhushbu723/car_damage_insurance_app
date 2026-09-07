@@ -1,15 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../state/claim_flow_provider.dart';
 
 /// Port of `SubmittedPage.jsx`.
-class SubmittedPage extends StatelessWidget {
+///
+/// Two faces, decided by whether this survey had already been submitted:
+///  * first submit -- just the SUBMITTED confirmation;
+///  * reopening an already-submitted case -- the confirmation plus the
+///    prompt to add repair & reinspection photos, with a Continue button.
+class SubmittedPage extends ConsumerStatefulWidget {
   const SubmittedPage({super.key});
 
   @override
+  ConsumerState<SubmittedPage> createState() => _SubmittedPageState();
+}
+
+class _SubmittedPageState extends ConsumerState<SubmittedPage> {
+  /// null while the persisted flag is still being read.
+  bool? _alreadySubmitted;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolve();
+  }
+
+  Future<void> _resolve() async {
+    final already = await ref.read(claimFlowProvider.notifier).markSurveySubmitted();
+    if (mounted) setState(() => _alreadySubmitted = already);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final already = _alreadySubmitted;
+
     return Scaffold(
       body: Container(
         color: AppColors.primary,
@@ -41,26 +69,28 @@ class SubmittedPage extends StatelessWidget {
                 'SUBMITTED',
                 style: TextStyle(fontWeight: FontWeight.w900, fontSize: 26, color: AppColors.textPrimary, letterSpacing: 1),
               ),
-              const SizedBox(height: 16),
-              const Text(
-                'This survey Already has\nDo you want to submit\nduring repair & reinspection\nPhotos & Repair bills',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: AppColors.textPrimary, height: 1.7),
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => context.go(AppRoutes.reinspectionPhotos),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.btnPrimary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  child: const Text('Continue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.3)),
+              if (already == true) ...[
+                const SizedBox(height: 16),
+                const Text(
+                  'This survey Already has\nDo you want to submit\nduring repair & reinspection\nPhotos & Repair bills',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 15, color: AppColors.textPrimary, height: 1.7),
                 ),
-              ),
+                const SizedBox(height: 28),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => context.go(AppRoutes.reinspectionPhotos),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.btnPrimary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    child: const Text('Continue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.3)),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

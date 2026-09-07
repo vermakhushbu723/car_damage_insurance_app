@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/services/media_storage_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -140,7 +141,11 @@ class _DocumentUploadPageState extends ConsumerState<DocumentUploadPage> {
       body: Column(
         children: [
           const AppHeader(),
-          const PageTitleBar(title: 'Document Upload', subtitle: 'Upload All Required Documents'),
+          PageTitleBar(
+            title: 'Document Upload',
+            subtitle: 'Upload All Required Documents',
+            onBack: () => appBack(context, AppRoutes.ownerVehicleDetails),
+          ),
           // Progress is a single slim line + count rather than the old boxed
           // card, which used to push the first document below the fold.
           Padding(

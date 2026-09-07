@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_header.dart';
@@ -106,7 +107,7 @@ class _DamageReviewPageState extends ConsumerState<DamageReviewPage> {
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => Navigator.of(context).maybePop(),
+                        onTap: () => appBack(context, AppRoutes.addDamagePhotos),
                         child: const Text('‹', style: TextStyle(color: Colors.white, fontSize: 18)),
                       ),
                       const SizedBox(width: 6),
