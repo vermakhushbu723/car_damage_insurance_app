@@ -220,7 +220,7 @@ class _DocumentPickerModalState extends State<DocumentPickerModal> {
             child: Text(
               'Tap "Add" to add one or more images for this document.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, color: const Color(0xFF64748B)),
             ),
           ),
         const SizedBox(height: 12),
@@ -288,7 +288,7 @@ class _DocumentPickerModalState extends State<DocumentPickerModal> {
                                   ? Icons.photo_library_outlined
                                   : Icons.photo_camera_outlined,
                               size: 32,
-                              color: AppColors.textSecondary,
+                              color: const Color(0xFF64748B),
                             ),
                     ),
                     const SizedBox(height: 6),
@@ -307,7 +307,7 @@ class _DocumentPickerModalState extends State<DocumentPickerModal> {
               ? 'Tap an image to retake it, then press Save.'
               : 'Tap a tile to capture, then press Save.',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: 12, color: const Color(0xFF64748B)),
         ),
         const SizedBox(height: 12),
         SizedBox(

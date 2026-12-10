@@ -55,9 +55,11 @@ class AppColors {
     colors: [Color(0xFFA588FF), Color(0xFF865FFF)],
   );
 
-  // Text colors
-  static const Color textPrimary = Color(0xFF1E293B);
-  static const Color textSecondary = Color(0xFF64748B);
+  // Text colors (dark theme: light text for dark surfaces). A few white-
+  // surfaced spots (date picker, bottom-sheet modals) set their own dark text.
+  static const Color textPrimary = Color(0xFFFFFFFF);
+  static const Color textSecondary = Color(0xFFEAF2FB);
+  static const Color textOnLight = Color(0xFF1E293B);
   static const Color textWhite = Color(0xFFFFFFFF);
   static const Color textBlue = Color(0xFF3B82F6);
   static const Color textOrange = Color(0xFFE07B39);

@@ -58,6 +58,7 @@ flutter:
     - assets/images/vehicles/bike/
     - assets/images/vehicles/truck/
     - assets/images/instruction_bg/
+    - assets/images/hero/
 
 # App icon (phone home screen, after install) -- run
 # `dart run flutter_launcher_icons` after changing assets/icons/app_icon.jpeg.

@@ -115,8 +115,8 @@ class _ReinspectionPhotosPageState extends ConsumerState<ReinspectionPhotosPage>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('No of photos uploaded', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                    Text('$uploadedCount', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                    const Text('No of photos uploaded', style: TextStyle(fontSize: 13, color: Colors.white)),
+                    Text('$uploadedCount', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -132,7 +132,23 @@ class _ReinspectionPhotosPageState extends ConsumerState<ReinspectionPhotosPage>
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: const Color(0xFFDAF0FE), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0x14FFFFFF), Color(0x08FFFFFF)],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0x452CB7FF)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF1E66C7).withValues(alpha: 0.16),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
+                        spreadRadius: -4,
+                      ),
+                    ],
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -251,7 +267,23 @@ class _ReinspectionPhotosPageState extends ConsumerState<ReinspectionPhotosPage>
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: const Color(0xFFDAF0FE), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0x14FFFFFF), Color(0x08FFFFFF)],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0x452CB7FF)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF1E66C7).withValues(alpha: 0.16),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
+                        spreadRadius: -4,
+                      ),
+                    ],
+                  ),
                   child: Column(
                     children: [
                       Align(

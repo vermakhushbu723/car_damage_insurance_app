@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import '../theme/app_colors.dart';
 
 /// Canvas-based signature capture. Port of
 /// `src/components/common/SignaturePad.jsx`.
@@ -110,7 +109,7 @@ class _SignaturePadState extends State<SignaturePad> {
                     child: Center(
                       child: Text(
                         widget.placeholder,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: const TextStyle(color: const Color(0xFF64748B)),
                       ),
                     ),
                   ),

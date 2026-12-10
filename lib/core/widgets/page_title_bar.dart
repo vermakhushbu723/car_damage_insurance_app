@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 
 /// Back button + title (+ optional subtitle) banner. Port of
 /// `src/components/common/PageTitleBar.jsx`.
@@ -19,7 +18,23 @@ class PageTitleBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: AppColors.bgPageTitle,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Color(0xFF07182E), Color(0xFF0A2543)],
+        ),
+        border: const Border(
+          bottom: BorderSide(color: Color(0x332CB7FF)),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF000814).withValues(alpha: 0.35),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
       padding: const EdgeInsets.fromLTRB(4, 2, 12, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

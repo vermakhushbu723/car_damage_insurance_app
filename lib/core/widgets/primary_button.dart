@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'depth.dart';
+
 /// Compact solid action button. Port of
-/// `src/components/common/PrimaryButton.jsx` — used for things like the
-/// Camera/Gallery buttons on document/photo screens. Unlike `BottomButton`,
-/// the web version doesn't dim the color when disabled — only the cursor
-/// changes — so this mirrors that (no `disabledBackgroundColor` override).
+/// `src/components/common/PrimaryButton.jsx` — now a tactile 3D gradient
+/// button (same API) so Camera/Gallery and similar actions share the app's
+/// raised button feel.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -13,6 +14,7 @@ class PrimaryButton extends StatelessWidget {
     this.disabled = false,
     this.width,
     this.height,
+    this.icon,
   });
 
   final String label;
@@ -20,30 +22,18 @@ class PrimaryButton extends StatelessWidget {
   final bool disabled;
   final double? width;
   final double? height;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final isDisabled = disabled || onPressed == null;
-    return SizedBox(
+    return Button3D(
+      label: label,
+      onPressed: onPressed,
+      disabled: disabled,
       width: width,
-      height: height,
-      child: ElevatedButton(
-        onPressed: isDisabled ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF01A0FE),
-          disabledBackgroundColor: const Color(0xFF01A0FE),
-          disabledForegroundColor: Colors.white,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(7),
-          ),
-          elevation: 0,
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-        ),
-      ),
+      height: height ?? 40,
+      radius: 8,
+      icon: icon,
     );
   }
 }

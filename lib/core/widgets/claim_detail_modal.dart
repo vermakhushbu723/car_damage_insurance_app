@@ -103,7 +103,7 @@ class ClaimDetailModal extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(row.$1, style: const TextStyle(color: AppColors.textSecondary)),
+                  Text(row.$1, style: const TextStyle(color: const Color(0xFF64748B))),
                   Text(row.$2, style: const TextStyle(fontWeight: FontWeight.w600)),
                 ],
               ),

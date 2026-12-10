@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/orientation.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/bottom_button.dart';
+import '../../../../core/widgets/depth.dart';
 import '../../../../core/widgets/page_title_bar.dart';
 import '../../domain/workflow_option.dart';
 import '../../state/claim_flow_provider.dart';
@@ -105,8 +106,8 @@ class _AddOthersPhotosPageState extends ConsumerState<AddOthersPhotosPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: const [
-                    Text('3 Of 7 Completed', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                    Text('48%', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                    Text('3 Of 7 Completed', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text('48%', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -120,18 +121,18 @@ class _AddOthersPhotosPageState extends ConsumerState<AddOthersPhotosPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                EntranceList(
+                  step: const Duration(milliseconds: 70),
+                  children: [
                 for (final card in _photoCards)
-                  Container(
+                  Card3D(
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFDBEAFE),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    radius: 14,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(card.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF9CA3AF))),
+                        Text(card.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white)),
                         const SizedBox(height: 8),
                         Row(
                           children: [
@@ -167,6 +168,8 @@ class _AddOthersPhotosPageState extends ConsumerState<AddOthersPhotosPage> {
                       ],
                     ),
                   ),
+                  ],
+                ),
               ],
             ),
           ),

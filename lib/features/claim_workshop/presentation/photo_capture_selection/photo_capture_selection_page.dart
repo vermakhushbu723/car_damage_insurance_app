@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/utils/orientation.dart';
+import '../../../../core/widgets/depth.dart';
 import '../../data/vehicle_assets.dart';
 import '../../domain/workflow_option.dart';
 import '../../state/claim_flow_provider.dart';
@@ -64,6 +66,9 @@ class _PhotoCaptureSelectionPageState extends ConsumerState<PhotoCaptureSelectio
   void initState() {
     super.initState();
     AppOrientation.lockLandscape();
+    // Hide the system status/navigation bars so the baked full-screen design
+    // (and its Next button) is never clipped by the nav bar.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _spinTimer = Timer.periodic(const Duration(milliseconds: 33), (_) {
       if (mounted) setState(() => _spinAngle += 0.06);
     });
@@ -72,6 +77,8 @@ class _PhotoCaptureSelectionPageState extends ConsumerState<PhotoCaptureSelectio
   @override
   void dispose() {
     _spinTimer?.cancel();
+    // Restore the system bars for the rest of the app.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
 
@@ -129,87 +136,106 @@ class _PhotoCaptureSelectionPageState extends ConsumerState<PhotoCaptureSelectio
     }
 
     final flow = ref.watch(claimFlowProvider);
-    final category = flow.ownerVehicleDetails.vehicleCategory;
-    final photoPoints = _allPhotoPoints
-        .where((p) => p.id == 'video' || VehicleAssets.isAngleSupported(category, p.id))
-        .toList();
 
-    final allDone = photoPoints.every((p) {
-      if (p.id == 'video') return flow.walkAroundVideoPath != null;
-      return flow.photos.containsKey(p.id);
-    });
+    bool done(String id) =>
+        id == 'video' ? flow.walkAroundVideoPath != null : flow.photos.containsKey(id);
+
+    // Node centres as fractions of the baked design image (1536 x 1024).
+    const nodes = <(String, double, double)>[
+      ('front-side', 0.120, 0.405),
+      ('front-rh-side', 0.228, 0.249),
+      ('rh-side', 0.501, 0.200),
+      ('rear-rh-side', 0.775, 0.249),
+      ('rear-side', 0.875, 0.405),
+      ('rear-lh-side', 0.820, 0.547),
+      ('lh-side', 0.501, 0.633),
+      ('front-lh', 0.182, 0.549),
+      ('odometer', 0.221, 0.786),
+      ('chassis-number', 0.495, 0.786),
+    ];
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final w = constraints.maxWidth;
-              final h = constraints.maxHeight;
-              final vmin = math.min(w, h);
-              final circleSize = (vmin * 0.135).clamp(46.0, 76.0);
-              final centerImage = VehicleAssets.centerImage(category);
+      backgroundColor: const Color(0xFF07122B),
+      body: SizedBox.expand(
+        child: LayoutBuilder(
+            builder: (context, c) {
+              final w = c.maxWidth;
+              final h = c.maxHeight;
 
-              // Both the vehicle and the marker ring are laid out inside the
-              // SAME inset rect. Insetting only the markers (an earlier fix
-              // for clipped edge labels) kept the car centred in the outer
-              // box, which is what threw every marker off its intended spot
-              // relative to the vehicle.
-              final marginX = circleSize / 2 + _labelGap + _sideLabelWidth;
-              final marginY = circleSize / 2 + _labelGap + _labelHeight + 4;
-              final iw = w - 2 * marginX;
-              final ih = h - 2 * marginY;
+              Widget target(
+                String id,
+                double cx,
+                double cy,
+                double fw,
+                double fh,
+                VoidCallback onTap, {
+                bool showCheck = true,
+              }) {
+                final isDone = showCheck && done(id);
+                return Positioned(
+                  left: (cx - fw / 2) * w,
+                  top: (cy - fh / 2) * h,
+                  width: fw * w,
+                  height: fh * h,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onTap,
+                    child: isDone
+                        ? Align(
+                            alignment: Alignment.topRight,
+                            child: Container(
+                              width: 20,
+                              height: 20,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF22C55E),
+                                boxShadow: [
+                                  BoxShadow(color: Color(0x8822C55E), blurRadius: 8),
+                                ],
+                              ),
+                              child: const Icon(Icons.check, size: 13, color: Colors.white),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                );
+              }
 
               return Stack(
                 children: [
-                  Positioned(
-                    left: marginX,
-                    top: marginY,
-                    width: iw,
-                    height: ih,
-                    // Markers sit on the rim of this rect, so their circles and
-                    // captions spill into the margin -- that margin is exactly
-                    // why nothing gets clipped.
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Center(
-                          child: Image.asset(
-                            centerImage,
-                            fit: BoxFit.contain,
-                            height: ih * 0.54,
-                            width: iw * 0.46,
-                            errorBuilder: (_, _, _) => const Icon(Icons.directions_car, size: 96),
-                          ),
-                        ),
-                        for (final point in photoPoints)
-                          _buildMarker(point, iw, ih, circleSize, flow),
-                      ],
+                  Positioned.fill(
+                    child: Image.asset(
+                      'assets/images/hero/capture_full.png',
+                      fit: BoxFit.fill,
                     ),
                   ),
+                  // Back arrow (top-left of design).
                   Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: ElevatedButton(
-                      onPressed: allDone
-                          ? () => _next(flow.workflowOption ?? WorkflowOption.group1)
-                          : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF01A0FE),
-                        disabledBackgroundColor: const Color(0xFF9CA3AF),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      child: const Text('Next →', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    left: 0,
+                    top: 0,
+                    width: w * 0.12,
+                    height: h * 0.16,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => context.pop(),
                     ),
+                  ),
+                  for (final n in nodes) target(n.$1, n.$2, n.$3, 0.15, 0.11, () => _openCamera(n.$1)),
+                  // Video card.
+                  target('video', 0.644, 0.786, 0.15, 0.13, _openVideo),
+                  // Next button.
+                  target(
+                    'next',
+                    0.892,
+                    0.789,
+                    0.12,
+                    0.13,
+                    () => _next(flow.workflowOption ?? WorkflowOption.group1),
+                    showCheck: false,
                   ),
                 ],
               );
             },
-          ),
         ),
       ),
     );
@@ -238,15 +264,29 @@ class _PhotoCaptureSelectionPageState extends ConsumerState<PhotoCaptureSelectio
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          GestureDetector(
+          Pressable3D(
             onTap: isVideo ? _openVideo : () => _openCamera(point.id),
+            borderRadius: circleSize,
             child: Container(
               width: circleSize,
               height: circleSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: color, width: 2),
-                color: isDone ? const Color(0x1A22C55E) : const Color(0x1A3B82F6),
+                border: Border.all(color: Colors.white, width: 2),
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.white,
+                    isDone ? const Color(0x3322C55E) : const Color(0x333B82F6),
+                  ],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.55),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                    spreadRadius: -2,
+                  ),
+                ],
               ),
               child: Icon(
                 isVideo ? Icons.videocam : Icons.camera_alt,

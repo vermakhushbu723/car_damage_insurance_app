@@ -14,6 +14,7 @@ import '../../../../core/services/camera_service.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/services/media_storage_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/depth.dart';
 import '../../../../core/utils/orientation.dart';
 import '../../state/claim_flow_provider.dart';
 
@@ -359,8 +360,10 @@ class _RecordingView extends StatelessWidget {
             left: 0,
             right: 0,
             child: Center(
-              child: GestureDetector(
+              child: Pressable3D(
                 onTap: onStart,
+                borderRadius: 60,
+                pressedScale: 0.9,
                 child: Container(
                   width: 60,
                   height: 60,
@@ -368,6 +371,14 @@ class _RecordingView extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: Colors.white,
                     border: Border.all(color: const Color(0xFFEF4444), width: 5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFEF4444).withValues(alpha: 0.6),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                        spreadRadius: -2,
+                      ),
+                    ],
                   ),
                 ),
               ),

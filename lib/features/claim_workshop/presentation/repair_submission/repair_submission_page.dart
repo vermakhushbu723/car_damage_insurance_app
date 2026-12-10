@@ -104,8 +104,8 @@ class _RepairSubmissionPageState extends ConsumerState<RepairSubmissionPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('No of photos uploaded', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                        Text('$uploadedCount', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                        const Text('No of photos uploaded', style: TextStyle(fontSize: 13, color: Colors.white)),
+                        Text('$uploadedCount', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -121,7 +121,23 @@ class _RepairSubmissionPageState extends ConsumerState<RepairSubmissionPage> {
                     const SizedBox(height: 20),
                     Container(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-                      decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0x14FFFFFF), Color(0x08FFFFFF)],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0x452CB7FF)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF1E66C7).withValues(alpha: 0.16),
+                            blurRadius: 16,
+                            offset: const Offset(0, 8),
+                            spreadRadius: -4,
+                          ),
+                        ],
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -209,7 +225,23 @@ class _RepairSubmissionPageState extends ConsumerState<RepairSubmissionPage> {
                     const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-                      decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0x14FFFFFF), Color(0x08FFFFFF)],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0x452CB7FF)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF1E66C7).withValues(alpha: 0.16),
+                            blurRadius: 16,
+                            offset: const Offset(0, 8),
+                            spreadRadius: -4,
+                          ),
+                        ],
+                      ),
                       child: Column(
                         children: [
                           Row(

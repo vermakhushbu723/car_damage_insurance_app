@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+
+import 'depth.dart';
 
 /// Full-width primary action button pinned at the bottom of a screen.
-/// Port of `src/components/common/BottomButton.jsx`.
+/// Port of `src/components/common/BottomButton.jsx` — now a tactile 3D
+/// gradient button (same API).
 class BottomButton extends StatelessWidget {
   const BottomButton({
     super.key,
@@ -17,28 +19,13 @@ class BottomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDisabled = disabled || onPressed == null;
-    return SizedBox(
+    return Button3D(
+      label: label,
+      onPressed: onPressed,
+      disabled: disabled,
       width: double.infinity,
-      child: ElevatedButton(
-        onPressed: isDisabled ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.btnPrimary,
-          disabledBackgroundColor: const Color(0xFF93C5FD).withValues(
-            alpha: 0.7,
-          ),
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(6),
-          ),
-          elevation: 0,
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-      ),
+      height: 44,
+      radius: 10,
     );
   }
 }

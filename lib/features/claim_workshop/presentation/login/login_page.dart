@@ -1,11 +1,10 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/app_routes.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/bottom_button.dart';
 
 enum _LoginTab { claim, preInspection }
 
@@ -15,25 +14,31 @@ String _generateCaptcha() {
   return List.generate(5, (_) => chars[rand.nextInt(chars.length)]).join();
 }
 
-/// Port of `LoginPage.jsx`.
+// ── Color palette matching reference ─────────────────────────────────────────
+const _cBg       = Color(0xFF000814); // near-black
+const _cCard     = Color(0xFF050C1A); // dark navy card
+const _cField    = Color(0xFF070F1E); // slightly lighter field
+const _cBlue1    = Color(0xFF0057FF); // deep blue
+const _cBlue2    = Color(0xFF00AAFF); // bright cyan-blue
+const _cGlow     = Color(0xFF0088FF); // glow color
+const _cBorder   = Color(0xFF1A4AFF); // border blue
+
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
-
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
   _LoginTab _activeTab = _LoginTab.claim;
-  final _usernameController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _captchaController = TextEditingController();
-  bool _showPassword = false;
+  final _usernameCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  final _captchaCtrl  = TextEditingController();
+  bool _showPassword  = false;
   late String _captchaText;
-
-  String? _usernameError;
-  String? _passwordError;
-  String? _captchaError;
+  String? _usernameErr;
+  String? _passwordErr;
+  String? _captchaErr;
 
   @override
   void initState() {
@@ -43,177 +48,513 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
-    _usernameController.dispose();
-    _passwordController.dispose();
-    _captchaController.dispose();
+    _usernameCtrl.dispose();
+    _passwordCtrl.dispose();
+    _captchaCtrl.dispose();
     super.dispose();
   }
 
-  void _refreshCaptcha() {
-    setState(() {
-      _captchaText = _generateCaptcha();
-      _captchaController.clear();
-    });
-  }
+  void _refreshCaptcha() => setState(() {
+        _captchaText = _generateCaptcha();
+        _captchaCtrl.clear();
+      });
 
   void _handleLogin() {
-    final username = _usernameController.text.trim();
-    final password = _passwordController.text.trim();
-    final captcha = _captchaController.text.trim();
-
+    final u = _usernameCtrl.text.trim();
+    final p = _passwordCtrl.text.trim();
+    final c = _captchaCtrl.text.trim();
     setState(() {
-      _usernameError = username.isEmpty ? 'Username is required' : null;
-      _passwordError = password.isEmpty ? 'Password is required' : null;
-      _captchaError = captcha.isEmpty
-          ? 'Captcha is required'
-          : (captcha != _captchaText ? 'Captcha does not match' : null);
+      _usernameErr = u.isEmpty ? 'Username is required' : null;
+      _passwordErr = p.isEmpty ? 'Password is required' : null;
+      _captchaErr  = c.isEmpty ? 'Captcha is required'
+                   : c != _captchaText ? 'Captcha does not match' : null;
     });
-
-    if (_usernameError != null || _passwordError != null || _captchaError != null) {
+    if (_usernameErr != null || _passwordErr != null || _captchaErr != null) {
       _refreshCaptcha();
       return;
     }
-
     context.go(AppRoutes.dashboard);
   }
 
   @override
   Widget build(BuildContext context) {
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      systemNavigationBarColor: Color(0xFF000814),
+      systemNavigationBarIconBrightness: Brightness.light,
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+    ));
+
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.bgApp),
-        child: Column(
-          children: [
-            const SizedBox(height: 170),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: AppColors.bgCard,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _TabButton(
-                                      label: 'Claim',
-                                      color: const Color(0xFFDB6F37),
-                                      shadowColor: const Color(0x66E07B39),
-                                      selected: _activeTab == _LoginTab.claim,
-                                      onTap: () => setState(() => _activeTab = _LoginTab.claim),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: _TabButton(
-                                      label: 'Pre-Inspection',
-                                      color: const Color(0xFF4643F9),
-                                      shadowColor: const Color(0x664F46E5),
-                                      selected: _activeTab == _LoginTab.preInspection,
-                                      onTap: () => setState(() => _activeTab = _LoginTab.preInspection),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 24),
-                              _InputField(
-                                controller: _usernameController,
-                                hint: 'User Name',
-                                icon: Icons.person_outline,
-                                errorText: _usernameError,
-                                onChanged: (_) => setState(() => _usernameError = null),
-                              ),
-                              const SizedBox(height: 12),
-                              _InputField(
-                                controller: _passwordController,
-                                hint: 'Password',
-                                obscureText: !_showPassword,
-                                errorText: _passwordError,
-                                onChanged: (_) => setState(() => _passwordError = null),
-                                suffix: IconButton(
-                                  icon: Icon(
-                                    _showPassword ? Icons.visibility : Icons.visibility_off,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                  onPressed: () => setState(() => _showPassword = !_showPassword),
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      _captchaText,
-                                      style: const TextStyle(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.bold,
-                                        fontFamily: 'monospace',
-                                        letterSpacing: 6,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.refresh, color: AppColors.primary),
-                                    onPressed: _refreshCaptcha,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              _InputField(
-                                controller: _captchaController,
-                                hint: 'Enter Captcha',
-                                errorText: _captchaError,
-                                onChanged: (_) => setState(() => _captchaError = null),
-                              ),
-                              const SizedBox(height: 20),
-                              BottomButton(label: 'Login', onPressed: _handleLogin),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text.rich(
-                                TextSpan(
-                                  text: 'Powered by ',
-                                  style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
-                                  children: [
-                                    TextSpan(
-                                      text: 'VROOMSYNC EXPERTISE PRIVATE LIMITED',
-                                      style: TextStyle(fontWeight: FontWeight.bold),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                'All Rights Reserved 2025. CIN: U62099CT2025PTC017274',
-                                style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                "Insurance is subject matter of solicitation. Images used on the website "
-                                "and the mobile photographed, in them are for representative purpose only "
-                                "and are not indicative of anyone's thought.",
-                                style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+      backgroundColor: _cBg,
+      body: Stack(
+        children: [
+          // ── atmospheric background ─────────────────────────────────────
+          const Positioned.fill(child: _AtmoBg()),
+
+          SafeArea(
+            top: true,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 1. Hero (logo + car)
+                  const _HeroSection(),
+
+                  // 2. Tabs
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+                    child: _TabRow(
+                      active: _activeTab,
+                      onChanged: (t) => setState(() => _activeTab = t),
                     ),
+                  ),
+
+                  // 3. Form card with blue glow border
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: _FormCard(
+                      usernameCtrl: _usernameCtrl,
+                      passwordCtrl: _passwordCtrl,
+                      captchaCtrl:  _captchaCtrl,
+                      showPassword: _showPassword,
+                      captchaText:  _captchaText,
+                      usernameErr:  _usernameErr,
+                      passwordErr:  _passwordErr,
+                      captchaErr:   _captchaErr,
+                      onTogglePassword: () =>
+                          setState(() => _showPassword = !_showPassword),
+                      onRefreshCaptcha: _refreshCaptcha,
+                      onLogin:          _handleLogin,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // 4. Footer
+                  const _Footer(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 1. Atmospheric background
+// ══════════════════════════════════════════════════════════════════════════════
+
+class _AtmoBg extends StatelessWidget {
+  const _AtmoBg();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF000814),
+            Color(0xFF010D22),
+            Color(0xFF010D22),
+            Color(0xFF000814),
+          ],
+          stops: [0.0, 0.3, 0.7, 1.0],
+        ),
+      ),
+      child: CustomPaint(
+        painter: _BgGlowPainter(),
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+}
+
+class _BgGlowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width; final h = size.height;
+    // Top-right glow
+    canvas.drawCircle(
+      Offset(w * 0.75, h * 0.08),
+      w * 0.55,
+      Paint()..shader = RadialGradient(colors: [
+        const Color(0xFF0057FF).withValues(alpha: 0.22),
+        Colors.transparent,
+      ]).createShader(Rect.fromCircle(center: Offset(w*0.75, h*0.08), radius: w*0.55)),
+    );
+    // Left mid glow
+    canvas.drawCircle(
+      Offset(w * 0.1, h * 0.5),
+      w * 0.4,
+      Paint()..shader = RadialGradient(colors: [
+        const Color(0xFF0033AA).withValues(alpha: 0.15),
+        Colors.transparent,
+      ]).createShader(Rect.fromCircle(center: Offset(w*0.1, h*0.5), radius: w*0.4)),
+    );
+  }
+  @override
+  bool shouldRepaint(_) => false;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 2. Hero section — logo top-left, car fills right
+// ══════════════════════════════════════════════════════════════════════════════
+
+class _HeroSection extends StatelessWidget {
+  const _HeroSection();
+
+  @override
+  Widget build(BuildContext context) {
+    // Full hero rendered from the design image (logo + car + welcome text baked in).
+    return Image.asset(
+      'assets/images/hero/header_bg.png',
+      width: double.infinity,
+      fit: BoxFit.fitWidth,
+      alignment: Alignment.topCenter,
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 3. Tab row — Claim / Pre-Inspection
+// ══════════════════════════════════════════════════════════════════════════════
+
+class _TabRow extends StatelessWidget {
+  const _TabRow({required this.active, required this.onChanged});
+  final _LoginTab active;
+  final ValueChanged<_LoginTab> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 52,
+      decoration: BoxDecoration(
+        color: const Color(0xFF08102A),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: const Color(0xFF1A3A80), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: _cGlow.withValues(alpha: 0.2),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            Expanded(child: _Tab(
+              icon: Icons.verified_user_outlined,
+              label: 'Claim',
+              active: active == _LoginTab.claim,
+              onTap: () => onChanged(_LoginTab.claim),
+            )),
+            Expanded(child: _Tab(
+              icon: Icons.search,
+              label: 'Pre-Inspection',
+              active: active == _LoginTab.preInspection,
+              onTap: () => onChanged(_LoginTab.preInspection),
+            )),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({required this.icon, required this.label, required this.active, required this.onTap});
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        height: double.infinity,
+        decoration: active
+            ? BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [Color(0xFF0040CC), Color(0xFF0088EE), Color(0xFF00BBFF)],
+                ),
+                borderRadius: BorderRadius.circular(999),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0066FF).withValues(alpha: 0.6),
+                    blurRadius: 14,
+                    spreadRadius: -2,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              )
+            : null,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              color: active ? Colors.white : Colors.white.withValues(alpha: 0.45),
+              size: 17,
+            ),
+            const SizedBox(width: 7),
+            Text(
+              label,
+              style: TextStyle(
+                color: active ? Colors.white : Colors.white.withValues(alpha: 0.45),
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 4. Form card with blue glow border
+// ══════════════════════════════════════════════════════════════════════════════
+
+class _FormCard extends StatelessWidget {
+  const _FormCard({
+    required this.usernameCtrl,
+    required this.passwordCtrl,
+    required this.captchaCtrl,
+    required this.showPassword,
+    required this.captchaText,
+    required this.usernameErr,
+    required this.passwordErr,
+    required this.captchaErr,
+    required this.onTogglePassword,
+    required this.onRefreshCaptcha,
+    required this.onLogin,
+  });
+
+  final TextEditingController usernameCtrl;
+  final TextEditingController passwordCtrl;
+  final TextEditingController captchaCtrl;
+  final bool showPassword;
+  final String captchaText;
+  final String? usernameErr;
+  final String? passwordErr;
+  final String? captchaErr;
+  final VoidCallback onTogglePassword;
+  final VoidCallback onRefreshCaptcha;
+  final VoidCallback onLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _cCard,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _cBorder.withValues(alpha: 0.8), width: 1.5),
+        boxShadow: [
+          // outer blue glow
+          BoxShadow(
+            color: _cGlow.withValues(alpha: 0.35),
+            blurRadius: 24,
+            spreadRadius: -2,
+            offset: const Offset(0, 0),
+          ),
+          BoxShadow(
+            color: _cGlow.withValues(alpha: 0.15),
+            blurRadius: 50,
+            spreadRadius: 2,
+            offset: const Offset(0, 0),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _FieldRow(
+              icon: Icons.person_outline,
+              child: _Field(
+                ctrl: usernameCtrl,
+                label: 'User Name',
+                hint: 'Enter your user name',
+                err: usernameErr,
+              ),
+            ),
+            const SizedBox(height: 12),
+            _FieldRow(
+              icon: Icons.lock_outline,
+              child: _Field(
+                ctrl: passwordCtrl,
+                label: 'Password',
+                hint: 'Enter your password',
+                obscure: !showPassword,
+                suffix: GestureDetector(
+                  onTap: onTogglePassword,
+                  child: Icon(
+                    showPassword ? Icons.visibility_off_outlined : Icons.visibility_off_outlined,
+                    color: Colors.white.withValues(alpha: 0.4),
+                    size: 18,
+                  ),
+                ),
+                err: passwordErr,
+              ),
+            ),
+            const SizedBox(height: 12),
+            _FieldRow(
+              icon: Icons.verified_user_outlined,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Captcha',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      // Captcha display - dashed border
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF030810),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: _cBorder.withValues(alpha: 0.6),
+                            width: 1.5,
+                            strokeAlign: BorderSide.strokeAlignOutside,
+                          ),
+                        ),
+                        child: CustomPaint(
+                          foregroundPainter: _DashedBorderPainter(),
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Text(
+                              captchaText,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 4,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: onRefreshCaptcha,
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: _cGlow.withValues(alpha: 0.6), width: 1.5),
+                            color: _cCard,
+                          ),
+                          child: Icon(
+                            Icons.refresh_rounded,
+                            color: _cBlue2,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  _Field(
+                    ctrl: captchaCtrl,
+                    hint: 'Enter captcha',
+                    err: captchaErr,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            // Login button — center-bright gradient + neon border
+            GestureDetector(
+              onTap: onLogin,
+              child: Container(
+                height: 54,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  // outer neon glow border
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0088FF).withValues(alpha: 0.9),
+                      blurRadius: 18,
+                      spreadRadius: 0,
+                      offset: const Offset(0, 0),
+                    ),
+                    BoxShadow(
+                      color: const Color(0xFF00AAFF).withValues(alpha: 0.4),
+                      blurRadius: 30,
+                      spreadRadius: 4,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Color(0xFF0044CC), // dark left edge
+                        Color(0xFF0077FF), // mid
+                        Color(0xFF00AAFF), // bright center-right
+                        Color(0xFF0077FF), // mid
+                        Color(0xFF0044CC), // dark right edge
+                      ],
+                      stops: [0.0, 0.25, 0.5, 0.75, 1.0],
+                    ),
+                    border: Border.all(
+                      color: const Color(0xFF44CCFF).withValues(alpha: 0.6),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.22),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 1.5),
+                        ),
+                        child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 17),
+                      ),
+                      const SizedBox(width: 10),
+                      const Text(
+                        'Login',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -225,67 +566,88 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-class _TabButton extends StatelessWidget {
-  const _TabButton({
-    required this.label,
-    required this.color,
-    required this.shadowColor,
-    required this.selected,
-    required this.onTap,
-  });
+// ── Field row: 3D circle icon + field ────────────────────────────────────────
 
-  final String label;
-  final Color color;
-  final Color shadowColor;
-  final bool selected;
-  final VoidCallback onTap;
+class _FieldRow extends StatelessWidget {
+  const _FieldRow({required this.icon, required this.child});
+  final IconData icon;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: _Sphere3D(icon: icon),
+      ),
+      const SizedBox(width: 12),
+      Expanded(child: child),
+    ],
+  );
+}
+
+// 3D sphere icon effect matching reference
+class _Sphere3D extends StatelessWidget {
+  const _Sphere3D({required this.icon});
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        height: 52,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(7),
-          boxShadow: selected
-              ? [BoxShadow(color: shadowColor, blurRadius: 14, offset: const Offset(0, 4))]
-              : null,
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const RadialGradient(
+          center: Alignment(-0.4, -0.5),
+          radius: 1.0,
+          colors: [
+            Color(0xFF55AAFF), // bright top highlight
+            Color(0xFF1166EE), // mid bright blue
+            Color(0xFF0033AA), // deeper blue
+            Color(0xFF001880), // dark navy edge
+          ],
+          stops: [0.0, 0.35, 0.65, 1.0],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            maxLines: 1,
-            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0055FF).withValues(alpha: 0.7),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+            spreadRadius: -3,
           ),
-        ),
+          BoxShadow(
+            color: const Color(0xFF0088FF).withValues(alpha: 0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 2),
+            spreadRadius: -1,
+          ),
+        ],
       ),
+      child: Center(child: Icon(icon, color: Colors.white, size: 21)),
     );
   }
 }
 
-class _InputField extends StatelessWidget {
-  const _InputField({
-    required this.controller,
+// ── Input field ───────────────────────────────────────────────────────────────
+
+class _Field extends StatelessWidget {
+  const _Field({
+    required this.ctrl,
     required this.hint,
-    this.icon,
+    this.label,
     this.suffix,
-    this.obscureText = false,
-    this.errorText,
+    this.obscure = false,
+    this.err,
     this.onChanged,
   });
-
-  final TextEditingController controller;
+  final TextEditingController ctrl;
   final String hint;
-  final IconData? icon;
+  final String? label;
   final Widget? suffix;
-  final bool obscureText;
-  final String? errorText;
+  final bool obscure;
+  final String? err;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -293,41 +655,102 @@ class _InputField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (label != null) ...[
+          Text(label!, style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+          )),
+          const SizedBox(height: 6),
+        ],
         Container(
-          height: 53,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: AppColors.bgCard,
-            borderRadius: BorderRadius.circular(7),
-            border: Border.all(color: AppColors.borderInput),
+            color: _cField,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: err != null
+                  ? const Color(0xFFFF4444)
+                  : const Color(0xFF0A2050),
+              width: 1.2,
+            ),
           ),
           child: Row(
             children: [
-              if (icon != null) ...[
-                Icon(icon, color: AppColors.primary, size: 22),
-                const SizedBox(width: 10),
-              ],
               Expanded(
                 child: TextField(
-                  controller: controller,
-                  obscureText: obscureText,
+                  controller: ctrl,
+                  obscureText: obscure,
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
                   onChanged: onChanged,
                   decoration: InputDecoration(
                     hintText: hint,
+                    hintStyle: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      fontSize: 13,
+                    ),
                     border: InputBorder.none,
+                    isDense: true,
                   ),
                 ),
               ),
-              ?suffix,
+              if (suffix != null) suffix!,
             ],
           ),
         ),
-        if (errorText != null)
+        if (err != null)
           Padding(
-            padding: const EdgeInsets.only(top: 4, left: 4),
-            child: Text(errorText!, style: const TextStyle(color: AppColors.textRed, fontSize: 12)),
+            padding: const EdgeInsets.only(top: 3, left: 2),
+            child: Text(err!, style: const TextStyle(color: Color(0xFFFF6B6B), fontSize: 11)),
           ),
       ],
+    );
+  }
+}
+
+// Dashed border painter for captcha box
+class _DashedBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFF0088FF).withValues(alpha: 0.5)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+    const dash = 5.0;
+    const gap = 4.0;
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, 0, size.width, size.height),
+          const Radius.circular(8)));
+    final metrics = path.computeMetrics();
+    for (final m in metrics) {
+      var d = 0.0;
+      while (d < m.length) {
+        canvas.drawPath(m.extractPath(d, d + dash), paint);
+        d += dash + gap;
+      }
+    }
+  }
+  @override
+  bool shouldRepaint(_) => false;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// 5. Footer with vibrant blue wave
+// ══════════════════════════════════════════════════════════════════════════════
+
+class _Footer extends StatelessWidget {
+  const _Footer();
+
+  @override
+  Widget build(BuildContext context) {
+    // Footer rendered from the design image (Powered by text + wave baked in).
+    return Image.asset(
+      'assets/images/hero/footer_bg.png',
+      width: double.infinity,
+      fit: BoxFit.fitWidth,
+      alignment: Alignment.bottomCenter,
     );
   }
 }

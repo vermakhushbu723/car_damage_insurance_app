@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/claim_workshop/presentation/add_damage_photos/add_damage_photos_page.dart';
@@ -15,10 +16,43 @@ import '../../features/claim_workshop/presentation/owner_vehicle_details/owner_v
 import '../../features/claim_workshop/presentation/photo_capture_selection/photo_capture_selection_page.dart';
 import '../../features/claim_workshop/presentation/reinspection_photos/reinspection_photos_page.dart';
 import '../../features/claim_workshop/presentation/repair_submission/repair_submission_page.dart';
+import '../../features/claim_workshop/presentation/splash/splash_page.dart';
 import '../../features/claim_workshop/presentation/submitted/submitted_page.dart';
 import '../../features/claim_workshop/presentation/vehicle_information/vehicle_information_page.dart';
 import '../../features/claim_workshop/presentation/walk_around_video/walk_around_video_page.dart';
 import 'app_routes.dart';
+
+/// Shared page transition: every screen fades + lifts + scales in, so the
+/// whole flow has a consistent, slightly 3D entrance animation. Applied to
+/// every route so no page is left without it.
+CustomTransitionPage<void> _fx(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 430),
+    reverseTransitionDuration: const Duration(milliseconds: 280),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.05),
+            end: Offset.zero,
+          ).animate(curved),
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.98, end: 1.0).animate(curved),
+            child: child,
+          ),
+        ),
+      );
+    },
+  );
+}
 
 /// Builds a fresh GoRouter config for the ClaimWorkshop flow. Route list
 /// order mirrors `src/pages/flows/claim/ClaimWorkshop/routesConfig.jsx`.
@@ -28,82 +62,96 @@ import 'app_routes.dart';
 /// `Navigator` GlobalKey) across multiple `pumpWidget` calls in the same
 /// test file causes "Duplicate GlobalKey" element-tree corruption.
 GoRouter createAppRouter() => GoRouter(
-  initialLocation: AppRoutes.login,
+  initialLocation: AppRoutes.splash,
   routes: [
     GoRoute(
+      path: AppRoutes.splash,
+      // No transition: the branded splash must appear instantly and fully
+      // (no fade-in), right as the app opens.
+      pageBuilder: (context, state) =>
+          NoTransitionPage<void>(key: state.pageKey, child: const SplashPage()),
+    ),
+    GoRoute(
       path: AppRoutes.login,
-      builder: (context, state) => const LoginPage(),
+      pageBuilder: (context, state) => _fx(state, const LoginPage()),
     ),
     GoRoute(
       path: AppRoutes.dashboard,
-      builder: (context, state) => const DashboardPage(),
+      pageBuilder: (context, state) => _fx(state, const DashboardPage()),
     ),
     GoRoute(
       path: AppRoutes.claimStart,
-      builder: (context, state) => const ClaimStartPage(),
+      pageBuilder: (context, state) => _fx(state, const ClaimStartPage()),
     ),
     GoRoute(
       path: AppRoutes.ownerVehicleDetails,
-      builder: (context, state) => const OwnerVehicleDetailsPage(),
+      pageBuilder: (context, state) =>
+          _fx(state, const OwnerVehicleDetailsPage()),
     ),
     GoRoute(
       path: AppRoutes.documentUpload,
-      builder: (context, state) => const DocumentUploadPage(),
+      pageBuilder: (context, state) => _fx(state, const DocumentUploadPage()),
     ),
     GoRoute(
       path: AppRoutes.inspectionDetails,
-      builder: (context, state) => const InspectionDetailsPage(),
+      pageBuilder: (context, state) =>
+          _fx(state, const InspectionDetailsPage()),
     ),
     GoRoute(
       path: AppRoutes.photoCaptureSelection,
-      builder: (context, state) => const PhotoCaptureSelectionPage(),
+      pageBuilder: (context, state) =>
+          _fx(state, const PhotoCaptureSelectionPage()),
     ),
     GoRoute(
       path: AppRoutes.cameraCapture,
-      builder: (context, state) {
+      pageBuilder: (context, state) {
         final angle = state.pathParameters['angle']!;
-        return CameraCapturePage(angle: angle);
+        return _fx(state, CameraCapturePage(angle: angle));
       },
     ),
     GoRoute(
       path: AppRoutes.walkAroundVideo,
-      builder: (context, state) => const WalkAroundVideoPage(),
+      pageBuilder: (context, state) => _fx(state, const WalkAroundVideoPage()),
     ),
     GoRoute(
       path: AppRoutes.addDamagePhotos,
-      builder: (context, state) => const AddDamagePhotosPage(),
+      pageBuilder: (context, state) => _fx(state, const AddDamagePhotosPage()),
     ),
     GoRoute(
       path: AppRoutes.addOthersPhotos,
-      builder: (context, state) => const AddOthersPhotosPage(),
+      pageBuilder: (context, state) => _fx(state, const AddOthersPhotosPage()),
     ),
     GoRoute(
       path: AppRoutes.damageReview,
-      builder: (context, state) => const DamageReviewPage(),
+      pageBuilder: (context, state) => _fx(state, const DamageReviewPage()),
     ),
     GoRoute(
       path: AppRoutes.submitted,
-      builder: (context, state) => const SubmittedPage(),
+      pageBuilder: (context, state) => _fx(state, const SubmittedPage()),
     ),
     GoRoute(
       path: AppRoutes.reinspectionPhotos,
-      builder: (context, state) => const ReinspectionPhotosPage(),
+      pageBuilder: (context, state) =>
+          _fx(state, const ReinspectionPhotosPage()),
     ),
     GoRoute(
       path: AppRoutes.repairSubmission,
-      builder: (context, state) => const RepairSubmissionPage(),
+      pageBuilder: (context, state) => _fx(state, const RepairSubmissionPage()),
     ),
     GoRoute(
       path: AppRoutes.vehicleInformation,
-      builder: (context, state) => const VehicleInformationPage(),
+      pageBuilder: (context, state) =>
+          _fx(state, const VehicleInformationPage()),
     ),
     GoRoute(
       path: AppRoutes.customerDeclaration,
-      builder: (context, state) => const CustomerDeclarationPage(),
+      pageBuilder: (context, state) =>
+          _fx(state, const CustomerDeclarationPage()),
     ),
     GoRoute(
       path: AppRoutes.inspectorDeclaration,
-      builder: (context, state) => const InspectorDeclarationPage(),
+      pageBuilder: (context, state) =>
+          _fx(state, const InspectorDeclarationPage()),
     ),
   ],
 );

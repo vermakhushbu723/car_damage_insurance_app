@@ -8,8 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/page_title_bar.dart';
+import '../../../../core/widgets/image_header.dart';
 import '../../../../core/widgets/signature_pad.dart';
 import '../../state/claim_flow_provider.dart';
 
@@ -79,14 +78,21 @@ class _VehicleInformationPageState extends ConsumerState<VehicleInformationPage>
     final photoPaths = flow.photos.values.toList();
 
     return Scaffold(
-      backgroundColor: AppColors.bgCard,
-      body: Column(
-        children: [
-          const AppHeader(),
-          PageTitleBar(
-            title: 'Vehicle Information',
-            onBack: () => appBack(context, AppRoutes.addOthersPhotos),
+      backgroundColor: const Color(0xFF071A3C),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF123E86), Color(0xFF0C2C60), Color(0xFF071A3C)],
           ),
+        ),
+        child: Column(
+          children: [
+            ImageHeader(
+              asset: 'assets/images/hero/hdr_vehicle.png',
+              onBack: () => appBack(context, AppRoutes.addOthersPhotos),
+            ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
@@ -95,24 +101,66 @@ class _VehicleInformationPageState extends ConsumerState<VehicleInformationPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Vehicle Photos', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                      const SizedBox(height: 10),
-                      GridView.count(
-                        crossAxisCount: 3,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
+                      Row(
                         children: [
-                          for (var i = 0; i < 6; i++)
-                            Container(
-                              decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(8)),
-                              clipBehavior: Clip.antiAlias,
-                              child: i < photoPaths.length
-                                  ? Image.file(File(photoPaths[i]), fit: BoxFit.cover)
-                                  : const Icon(Icons.photo_camera_outlined, color: Color(0xFF9CA3AF)),
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              gradient: const LinearGradient(colors: [Color(0xFF0183FE), Color(0xFF2CB7FF)]),
+                              boxShadow: const [BoxShadow(color: Color(0x662CB7FF), blurRadius: 12)],
                             ),
+                            child: const Icon(Icons.photo_camera, color: Colors.white, size: 22),
+                          ),
+                          const SizedBox(width: 12),
+                          const Text('Vehicle Photos', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                          const Spacer(),
+                          const Icon(Icons.chevron_left, color: Color(0xFF8FD3FF), size: 20),
+                          const Icon(Icons.chevron_right, color: Color(0xFF8FD3FF), size: 20),
+                          const SizedBox(width: 6),
+                          const Text('Swipe', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                         ],
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        height: 86,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: photoPaths.isEmpty ? 4 : photoPaths.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 10),
+                          itemBuilder: (_, i) => SizedBox(
+                            width: 112,
+                            child: Stack(
+                              children: [
+                                Container(
+                                  width: 112,
+                                  height: 86,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF0A2548),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: const Color(0xFF2E8BF0), width: 2),
+                                    boxShadow: const [BoxShadow(color: Color(0x552CB7FF), blurRadius: 12)],
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: i < photoPaths.length
+                                      ? Image.file(File(photoPaths[i]), fit: BoxFit.cover)
+                                      : const Icon(Icons.photo_camera_outlined, color: Color(0xFF9CA3AF)),
+                                ),
+                                Positioned(
+                                  top: 5,
+                                  right: 5,
+                                  child: Container(
+                                    width: 24,
+                                    height: 24,
+                                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF22C55E)),
+                                    child: const Icon(Icons.check, size: 15, color: Colors.white),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -122,8 +170,8 @@ class _VehicleInformationPageState extends ConsumerState<VehicleInformationPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Vehicle Details', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                      const SizedBox(height: 12),
+                      const _SectionHeader(icon: Icons.description, title: 'Vehicle Details', c1: Color(0xFF0183FE), c2: Color(0xFF2CB7FF)),
+                      const SizedBox(height: 14),
                       for (final row in _vehicleDetails) _InformationRow(row: row),
                     ],
                   ),
@@ -133,8 +181,8 @@ class _VehicleInformationPageState extends ConsumerState<VehicleInformationPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Insured Details', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-                      const SizedBox(height: 12),
+                      const _SectionHeader(icon: Icons.verified_user, title: 'Insured Details', c1: Color(0xFF16A34A), c2: Color(0xFF22C55E)),
+                      const SizedBox(height: 14),
                       for (final row in _insuredDetails) _InformationRow(row: row),
                     ],
                   ),
@@ -192,9 +240,9 @@ class _VehicleInformationPageState extends ConsumerState<VehicleInformationPage>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: const [
-                                Text('Recommendation', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                                Text('Recommendation', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
                                 SizedBox(height: 4),
-                                Text('Is this Preinspection recommended?', style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4)),
+                                Text('Is this Preinspection recommended?', style: TextStyle(fontSize: 13, color: Color(0xFFBBD8FF), height: 1.4)),
                               ],
                             ),
                           ),
@@ -217,28 +265,39 @@ class _VehicleInformationPageState extends ConsumerState<VehicleInformationPage>
                       Row(
                         children: [
                           Expanded(
-                            child: OutlinedButton(
+                            child: OutlinedButton.icon(
                               onPressed: () => Navigator.of(context).maybePop(),
+                              icon: const Icon(Icons.refresh, size: 18),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF0F172A),
-                                side: const BorderSide(color: Color(0xFFCBD5E1)),
+                                foregroundColor: Colors.white,
+                                backgroundColor: const Color(0x1A2CB7FF),
+                                side: const BorderSide(color: Color(0xFF2E8BF0), width: 1.4),
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
-                              child: const Text('Restart Survey', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                              label: const Text('Restart Survey', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                             ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: ElevatedButton(
-                              onPressed: _submit,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.btnPrimary,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                gradient: const LinearGradient(colors: [Color(0xFF0057FF), Color(0xFF0095FF), Color(0xFF00C2FF)]),
+                                boxShadow: const [BoxShadow(color: Color(0x662CB7FF), blurRadius: 14)],
                               ),
-                              child: const Text('Submit Survey', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                              child: ElevatedButton.icon(
+                                onPressed: _submit,
+                                icon: const Icon(Icons.send, size: 18),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.transparent,
+                                  shadowColor: Colors.transparent,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                                label: const Text('Submit Survey', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                              ),
                             ),
                           ),
                         ],
@@ -250,6 +309,7 @@ class _VehicleInformationPageState extends ConsumerState<VehicleInformationPage>
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -267,11 +327,44 @@ class _Card extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 6)],
+        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF103A72), Color(0xFF0A2550)],
+        ),
+        border: Border.all(color: const Color(0xFF2E8BF0), width: 1.4),
+        boxShadow: const [BoxShadow(color: Color(0x442CB7FF), blurRadius: 18)],
       ),
       child: child,
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.icon, required this.title, required this.c1, required this.c2});
+  final IconData icon;
+  final String title;
+  final Color c1;
+  final Color c2;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            gradient: LinearGradient(colors: [c1, c2]),
+            boxShadow: [BoxShadow(color: c2.withValues(alpha: 0.5), blurRadius: 12)],
+          ),
+          child: Icon(icon, color: Colors.white, size: 22),
+        ),
+        const SizedBox(width: 12),
+        Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+      ],
     );
   }
 }
@@ -286,22 +379,23 @@ class _InformationRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         padding: const EdgeInsets.only(bottom: 12),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFE5E7EB)))),
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x332CB7FF)))),
         child: Row(
           children: [
             Container(
-              width: 34,
-              height: 34,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: row.color.withValues(alpha: 0.13),
-                border: Border.all(color: row.color, width: 1.5),
+                gradient: RadialGradient(colors: [row.color.withValues(alpha: 0.35), const Color(0xFF0B2550)]),
+                border: Border.all(color: row.color, width: 1.8),
+                boxShadow: [BoxShadow(color: row.color.withValues(alpha: 0.55), blurRadius: 10)],
               ),
-              child: Icon(row.icon, size: 16, color: row.color),
+              child: Icon(row.icon, size: 18, color: Colors.white),
             ),
-            const SizedBox(width: 12),
-            SizedBox(width: 120, child: Text(row.label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500))),
-            Expanded(child: Text(row.value, style: const TextStyle(fontSize: 14, color: AppColors.textPrimary, fontWeight: FontWeight.w600))),
+            const SizedBox(width: 14),
+            SizedBox(width: 118, child: Text(row.label, style: const TextStyle(fontSize: 14, color: Color(0xFFBBD8FF), fontWeight: FontWeight.w500))),
+            Expanded(child: Text(row.value, style: const TextStyle(fontSize: 15, color: Colors.white, fontWeight: FontWeight.w700))),
           ],
         ),
       ),
@@ -385,15 +479,15 @@ class _SignatureSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                    Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
+                    Text(subtitle, style: const TextStyle(fontSize: 12, color: Color(0xFFBBD8FF))),
                   ],
                 ),
               ),
               TextButton(
                 onPressed: () => onChanged(null),
                 style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
-                child: const Text('Undo', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+                child: const Text('Undo', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),
               ),
             ],
           ),
@@ -440,7 +534,7 @@ class _SignatureSection extends StatelessWidget {
                         child: Checkbox(value: accepted, onChanged: null, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
                       ),
                       const SizedBox(width: 8),
-                      const Text('I Agree', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      const Text('I Agree', style: TextStyle(fontSize: 12, color: Color(0xFFBBD8FF))),
                     ],
                   ),
                 ),

@@ -57,14 +57,42 @@ class _LocationModalState extends State<LocationModal> {
       return;
     }
 
+    // Indoors, a high-accuracy GPS fix often times out. Try a reasonable fix
+    // first, but fall back to the last known location so the gate doesn't block
+    // when the device clearly has location services enabled.
     try {
       await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 12),
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 20),
         ),
       );
       widget.onAllow();
+      return;
+    } catch (_) {
+      // fall through to last-known fallback
+    }
+
+    try {
+      final last = await Geolocator.getLastKnownPosition();
+      if (last != null) {
+        widget.onAllow();
+        return;
+      }
+    } catch (_) {
+      // ignore
+    }
+
+    // Last resort: a low-accuracy (network/cell) fix, which works indoors.
+    try {
+      await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.lowest,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+      widget.onAllow();
+      return;
     } catch (_) {
       setState(() {
         _status = _LocationStatus.off;
@@ -136,7 +164,7 @@ class _LocationModalState extends State<LocationModal> {
             Text(
               isChecking ? 'Please wait while we check your location…' : _errorMsg,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: AppColors.textPrimary, height: 1.4),
+              style: const TextStyle(fontSize: 14, color: AppColors.textOnLight, height: 1.4),
             ),
             if (isOff) ...[
               const SizedBox(height: 12),
@@ -166,7 +194,7 @@ class _LocationModalState extends State<LocationModal> {
                 child: Text(
                   'Location is mandatory to verify inspection time and place.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 13, color: const Color(0xFF64748B)),
                 ),
               ),
             const SizedBox(height: 16),
@@ -197,7 +225,7 @@ class _BulletList extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 2),
             child: Text(
               '•  $item',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: const TextStyle(fontSize: 13, color: const Color(0xFF64748B)),
             ),
           ),
       ],

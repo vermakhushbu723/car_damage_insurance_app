@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/widgets/bottom_button.dart';
+import '../../../../core/widgets/depth.dart';
 import '../../state/claim_flow_provider.dart';
 
 const _declarationText =
@@ -44,12 +46,19 @@ class _InspectorDeclarationPageState extends ConsumerState<InspectorDeclarationP
               const Text(
                 'INSPECTOR DECLARATION',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF111827), letterSpacing: 1.1),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: 1.1),
               ),
               const SizedBox(height: 32),
-              const Text(
-                _declarationText,
-                style: TextStyle(fontSize: 15, height: 1.8, color: Color(0xFF1F2937)),
+              Entrance(
+                delay: const Duration(milliseconds: 120),
+                child: Card3D(
+                  padding: const EdgeInsets.all(18),
+                  radius: 18,
+                  child: const Text(
+                    _declarationText,
+                    style: TextStyle(fontSize: 15, height: 1.8, color: Colors.white),
+                  ),
+                ),
               ),
               GestureDetector(
                 onTap: () => setState(() => _agreed = !_agreed),
@@ -59,23 +68,17 @@ class _InspectorDeclarationPageState extends ConsumerState<InspectorDeclarationP
                     children: [
                       Checkbox(value: _agreed, onChanged: (v) => setState(() => _agreed = v ?? false)),
                       const SizedBox(width: 2),
-                      const Text('I Agree', style: TextStyle(fontSize: 14, color: Color(0xFF374151))),
+                      const Text('I Agree', style: TextStyle(fontSize: 14, color: Colors.white)),
                     ],
                   ),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 32),
-                child: ElevatedButton(
+                child: BottomButton(
+                  label: 'Continue',
                   onPressed: _agreed ? _continue : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0EA5E9),
-                    disabledBackgroundColor: const Color(0xFF93C5FD),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child: const Text('Continue', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  disabled: !_agreed,
                 ),
               ),
             ],

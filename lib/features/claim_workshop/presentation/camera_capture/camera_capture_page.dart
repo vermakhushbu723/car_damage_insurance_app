@@ -13,6 +13,7 @@ import '../../../../core/services/location_service.dart';
 import '../../../../core/services/media_storage_service.dart';
 import '../../../../core/utils/orientation.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/depth.dart';
 import '../../data/vehicle_assets.dart';
 import '../../state/claim_flow_provider.dart';
 
@@ -264,8 +265,10 @@ class _LiveView extends StatelessWidget {
           top: 0,
           bottom: 0,
           child: Center(
-            child: GestureDetector(
+            child: Pressable3D(
               onTap: onCapture,
+              borderRadius: 76,
+              pressedScale: 0.9,
               child: Container(
                 width: 76,
                 height: 76,
@@ -273,12 +276,27 @@ class _LiveView extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: Colors.white,
                   border: Border.all(color: AppColors.btnPrimary, width: 4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.btnPrimary.withValues(alpha: 0.6),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                      spreadRadius: -2,
+                    ),
+                  ],
                 ),
                 child: Center(
                   child: Container(
                     width: 56,
                     height: 56,
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.btnPrimary),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF2CB7FF), Color(0xFF0183FE)],
+                      ),
+                    ),
                   ),
                 ),
               ),

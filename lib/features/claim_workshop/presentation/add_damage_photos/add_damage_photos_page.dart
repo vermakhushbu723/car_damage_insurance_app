@@ -8,8 +8,8 @@ import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/orientation.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/page_title_bar.dart';
+import '../../../../core/widgets/depth.dart';
+import '../../../../core/widgets/image_header.dart';
 import '../../data/vehicle_assets.dart';
 import '../../domain/vehicle_category.dart';
 import '../../domain/workflow_option.dart';
@@ -111,75 +111,100 @@ class _AddDamagePhotosPageState extends ConsumerState<AddDamagePhotosPage> {
     final progress = totalCount == 0 ? 0 : ((completedCount / totalCount) * 100).round();
 
     return Scaffold(
-      backgroundColor: AppColors.bgCard,
-      body: Column(
+      backgroundColor: const Color(0xFF071A3C),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF0B295C), Color(0xFF081D40), Color(0xFF040F24)],
+            stops: [0.0, 0.5, 1.0],
+          ),
+        ),
+        child: Column(
         children: [
-          const AppHeader(),
-          PageTitleBar(
-            title: 'Add Damage Photos',
+          ImageHeader(
+            asset: 'assets/images/hero/hdr_damage.png',
             onBack: () => appBack(context, AppRoutes.photoCaptureSelection),
           ),
           Expanded(
             child: Container(
-              color: const Color(0xFFDAF0FE),
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
               child: ListView(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 6)],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  _DarkCard(
+                    child: Row(
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('$completedCount Of $totalCount Completed',
-                                style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                            Text('$progress%', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primary)),
-                          ],
+                        Container(
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF2CB7FF), Color(0xFF0183FE)],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF2CB7FF).withValues(alpha: 0.5),
+                                blurRadius: 12,
+                                spreadRadius: -2,
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.camera_alt, color: Colors.white, size: 22),
                         ),
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(99),
-                          child: LinearProgressIndicator(
-                            value: progress / 100,
-                            minHeight: 6,
-                            backgroundColor: const Color(0xFFE2E8F0),
-                            valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text('Upload Progress',
+                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+                                  Text('$progress%',
+                                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF2CB7FF))),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(99),
+                                child: LinearProgressIndicator(
+                                  value: progress / 100,
+                                  minHeight: 8,
+                                  backgroundColor: const Color(0xFF0A2242),
+                                  valueColor: const AlwaysStoppedAnimation(Color(0xFF2CB7FF)),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  for (final section in _sections)
-                    _PhotoSection(
-                      label: section.label,
-                      guides: section.guides,
-                      category: category,
-                      photos: _photosForPrefix(photos, section.prefix).map((e) => e.value).toList(),
-                      selectedGuide: _selectedGuide[section.prefix] ?? 0,
-                      onSelectGuide: (i) => setState(() => _selectedGuide[section.prefix] = i),
-                      onCapture: () => _addPhoto(section.prefix),
-                    ),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 6)],
-                    ),
+                  EntranceList(
+                    step: const Duration(milliseconds: 70),
+                    children: [
+                      for (final section in _sections)
+                        _PhotoSection(
+                          label: section.label,
+                          guides: section.guides,
+                          category: category,
+                          photos: _photosForPrefix(photos, section.prefix).map((e) => e.value).toList(),
+                          selectedGuide: _selectedGuide[section.prefix] ?? 0,
+                          onSelectGuide: (i) => setState(() => _selectedGuide[section.prefix] = i),
+                          onCapture: () => _addPhoto(section.prefix),
+                        ),
+                    ],
+                  ),
+                  _DarkCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('Additional Photos Of Damage',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
                         const SizedBox(height: 10),
                         if (additionalPhotos.isNotEmpty)
                           Padding(
@@ -193,44 +218,111 @@ class _AddDamagePhotosPageState extends ConsumerState<AddDamagePhotosPage> {
                               ],
                             ),
                           ),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: () => _addAdditionalPhoto(additionalPhotos.length),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.btnPrimary,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 13),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            child: Text(
-                              additionalPhotos.isNotEmpty ? '+ Add Another Photo' : 'Capture',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                            ),
-                          ),
+                        _GradientButton(
+                          icon: Icons.camera_alt_outlined,
+                          label: additionalPhotos.isNotEmpty ? '+ Add Another Photo' : 'Capture',
+                          onTap: () => _addAdditionalPhoto(additionalPhotos.length),
                         ),
                       ],
                     ),
                   ),
                   if (completedCount >= _sections.length)
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.statusCompleted,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        child: const Text('Save & Submit', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: _GradientButton(
+                        icon: Icons.check_circle_outline,
+                        label: 'Save & Submit',
+                        onTap: _submit,
+                        colors: const [Color(0xFF16A34A), Color(0xFF22C55E)],
                       ),
                     ),
+                  Image.asset('assets/images/hero/damage_tips.png', width: double.infinity, fit: BoxFit.fitWidth),
                 ],
               ),
             ),
           ),
         ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Dark glowing card used throughout the damage-photo page.
+class _DarkCard extends StatelessWidget {
+  const _DarkCard({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF103A72), Color(0xFF0A2550)],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF2E8BF0), width: 1.3),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2CB7FF).withValues(alpha: 0.25),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+            spreadRadius: -4,
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Blue (or custom) gradient full-width button with a leading icon.
+class _GradientButton extends StatelessWidget {
+  const _GradientButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.colors = const [Color(0xFF0183FE), Color(0xFF2CB7FF)],
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final List<Color> colors;
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 48,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: colors,
+          ),
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: colors.last.withValues(alpha: 0.4),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+              spreadRadius: -2,
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.white, size: 19),
+            const SizedBox(width: 8),
+            Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
+          ],
+        ),
       ),
     );
   }
@@ -257,19 +349,12 @@ class _PhotoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
-      margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 6)],
-      ),
+    return _DarkCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
-          const SizedBox(height: 8),
+          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+          const SizedBox(height: 10),
           // Reference shots for this side. These stay put no matter how many
           // photos are taken -- the captured ones stack up underneath.
           Row(
@@ -283,24 +368,40 @@ class _PhotoSection extends StatelessWidget {
                       child: Column(
                         children: [
                           Container(
-                            height: 54,
+                            height: 58,
+                            width: double.infinity,
                             decoration: BoxDecoration(
-                              color: i == selectedGuide ? const Color(0xFFE0F2FE) : const Color(0xFFF1F5F9),
-                              borderRadius: BorderRadius.circular(8),
+                              color: i == selectedGuide ? const Color(0xFF12447F) : const Color(0xFF0A2548),
+                              borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: i == selectedGuide ? AppColors.primary : AppColors.borderInput,
+                                color: i == selectedGuide ? const Color(0xFF2CB7FF) : const Color(0x332CB7FF),
                                 width: i == selectedGuide ? 2 : 1,
                               ),
+                              boxShadow: i == selectedGuide
+                                  ? [
+                                      BoxShadow(
+                                        color: const Color(0xFF2CB7FF).withValues(alpha: 0.5),
+                                        blurRadius: 12,
+                                        spreadRadius: -2,
+                                      ),
+                                    ]
+                                  : null,
                             ),
-                            padding: const EdgeInsets.all(4),
-                            child: Image.asset(
-                              VehicleAssets.angleImage(category, angleId),
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) =>
-                                  const Icon(Icons.directions_car, color: AppColors.textSecondary),
+                            padding: const EdgeInsets.all(5),
+                            child: ColorFiltered(
+                              colorFilter: ColorFilter.mode(
+                                i == selectedGuide ? const Color(0xFF8FD3FF) : const Color(0xFF5B9BD9),
+                                BlendMode.srcIn,
+                              ),
+                              child: Image.asset(
+                                VehicleAssets.angleImage(category, angleId),
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) =>
+                                    const Icon(Icons.directions_car, color: Color(0xFF8FD3FF)),
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 4),
                           Text(
                             caption,
                             textAlign: TextAlign.center,
@@ -308,8 +409,8 @@ class _PhotoSection extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 10,
-                              fontWeight: i == selectedGuide ? FontWeight.bold : FontWeight.normal,
-                              color: i == selectedGuide ? AppColors.primary : AppColors.textSecondary,
+                              fontWeight: i == selectedGuide ? FontWeight.bold : FontWeight.w500,
+                              color: i == selectedGuide ? const Color(0xFF2CB7FF) : Colors.white.withValues(alpha: 0.7),
                             ),
                           ),
                         ],
@@ -349,21 +450,10 @@ class _PhotoSection extends StatelessWidget {
                 ],
               ),
             ),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: onCapture,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.btnPrimary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-              child: Text(
-                'Capture ${guides[selectedGuide.clamp(0, guides.length - 1)].$2}',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-              ),
-            ),
+          _GradientButton(
+            icon: Icons.camera_alt_outlined,
+            label: 'Capture ${guides[selectedGuide.clamp(0, guides.length - 1)].$2}',
+            onTap: onCapture,
           ),
         ],
       ),

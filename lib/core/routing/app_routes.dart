@@ -5,6 +5,7 @@
 class AppRoutes {
   AppRoutes._();
 
+  static const String splash = '/claim-workshop/splash';
   static const String login = '/claim-workshop/login';
   static const String dashboard = '/claim-workshop/dashboard';
   static const String claimStart = '/claim-workshop/claim-start';

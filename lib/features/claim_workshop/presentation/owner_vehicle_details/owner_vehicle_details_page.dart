@@ -8,9 +8,8 @@ import '../../../../core/routing/app_back.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/bottom_button.dart';
-import '../../../../core/widgets/page_title_bar.dart';
+import '../../../../core/widgets/depth.dart';
+import '../../../../core/widgets/image_header.dart';
 import '../../domain/models/owner_vehicle_details.dart';
 import '../../state/claim_flow_provider.dart';
 
@@ -24,14 +23,6 @@ const _indianStates = [
   'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu',
   'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry',
 ];
-
-const _products = ['Private Car', 'Two Wheeler', 'Commercial Vehicle', 'Taxi'];
-const _makes = [
-  'Mahindra', 'Maruti Suzuki', 'Hyundai', 'Tata', 'Honda', 'Toyota', 'Ford',
-  'Kia', 'Volkswagen', 'Skoda', 'Renault', 'Nissan', 'MG', 'Jeep',
-];
-const _models = ['Scorpio-N', 'XUV 700', 'Thar', 'Bolero', 'XUV 300'];
-const _variants = ['Z2', 'Z4', 'Z6', 'Z8', 'Z8L'];
 
 /// Port of `OwnerVehicleDetailsPage.jsx`.
 class OwnerVehicleDetailsPage extends ConsumerStatefulWidget {
@@ -50,11 +41,6 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
 
   String? _state;
   DateTime? _registrationDate;
-  String? _product;
-  String? _make;
-  String? _model;
-  String? _variant;
-  DateTime? _manufacturingYear;
 
   final Map<String, String?> _errors = {};
 
@@ -83,36 +69,17 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
     }
   }
 
-  Future<void> _pickManufacturingYear() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _manufacturingYear ?? DateTime.now(),
-      firstDate: DateTime(1990),
-      lastDate: DateTime.now(),
-      initialDatePickerMode: DatePickerMode.year,
-    );
-    if (picked != null) {
-      setState(() {
-        _manufacturingYear = picked;
-        _errors['manufacturingYear'] = null;
-      });
-    }
-  }
-
   bool _validate() {
+    final email = _emailController.text.trim();
     final errors = <String, String?>{
       'ownerName': _ownerNameController.text.trim().isEmpty ? 'Owner name is required' : null,
       'mobile': !RegExp(r'^\d{10}$').hasMatch(_mobileController.text.trim()) ? 'Enter a valid 10-digit mobile' : null,
-      'email': !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(_emailController.text.trim()) ? 'Enter a valid email' : null,
+      // Email is optional (no asterisk in the design); validate only if filled.
+      'email': email.isNotEmpty && !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email) ? 'Enter a valid email' : null,
       'odometer': _odometerController.text.trim().isEmpty ? 'Odometer reading is required' : null,
       'registrationNumber': _regNoController.text.trim().isEmpty ? 'Registration number is required' : null,
       'state': _state == null ? 'Select a state' : null,
       'registrationDate': _registrationDate == null ? 'Select registration date' : null,
-      'product': _product == null ? 'Select a product' : null,
-      'make': _make == null ? 'Select a make' : null,
-      'model': _model == null ? 'Select a model' : null,
-      'variant': _variant == null ? 'Select a variant' : null,
-      'manufacturingYear': _manufacturingYear == null ? 'Select manufacturing year' : null,
     }..removeWhere((key, value) => value == null);
 
     setState(() {
@@ -134,11 +101,11 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
       registrationNumber: _regNoController.text.trim().toUpperCase(),
       state: _state!,
       registrationDate: DateFormat('dd-MM-yyyy').format(_registrationDate!),
-      product: _product!,
-      make: _make!,
-      model: _model!,
-      variant: _variant!,
-      manufacturingYear: DateFormat('MM-yyyy').format(_manufacturingYear!),
+      product: 'Private Car',
+      make: '',
+      model: '',
+      variant: '',
+      manufacturingYear: '',
     );
 
     ref.read(claimFlowProvider.notifier).setOwnerVehicleDetails(details);
@@ -148,23 +115,57 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
+      backgroundColor: const Color(0xFF071A3C),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF123E86), // vivid blue, blends with header image bottom
+              Color(0xFF0C2C60),
+              Color(0xFF071A3C),
+            ],
+            stops: [0.0, 0.5, 1.0],
+          ),
+        ),
+        child: Column(
         children: [
-          const AppHeader(),
-          PageTitleBar(
-            title: 'Owner & Vehicle Details',
+          ImageHeader(
+            asset: 'assets/images/hero/hdr_owner.png',
             onBack: () => appBack(context, AppRoutes.claimStart),
           ),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: Column(
+              child: Entrance(
+                child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF1A52A6), Color(0xFF0C2E66)],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFF3D9BF5), width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF2CB7FF).withValues(alpha: 0.55),
+                      blurRadius: 28,
+                      offset: const Offset(0, 8),
+                      spreadRadius: -2,
+                    ),
+                  ],
+                ),
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _Field(
                     label: 'Owner Name',
                     placeholder: 'Enter owner name',
                     controller: _ownerNameController,
+                    icon: Icons.person_outline,
                     error: _errors['ownerName'],
                     inputFormatterAllowed: Validators.isLettersOnly,
                   ),
@@ -172,6 +173,7 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
                     label: 'Mobile Number',
                     placeholder: 'Enter mobile number',
                     controller: _mobileController,
+                    icon: Icons.phone_outlined,
                     error: _errors['mobile'],
                     keyboardType: TextInputType.phone,
                     maxLength: 10,
@@ -180,8 +182,10 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
                   ),
                   _Field(
                     label: 'Email ID',
+                    required: false,
                     placeholder: 'Enter email address',
                     controller: _emailController,
+                    icon: Icons.mail_outline,
                     error: _errors['email'],
                     keyboardType: TextInputType.emailAddress,
                   ),
@@ -189,6 +193,8 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
                     label: 'Odometer Reading ( KM )',
                     placeholder: 'Enter odometer reading',
                     controller: _odometerController,
+                    icon: Icons.speed_outlined,
+                    suffixIcon: Icons.speed,
                     error: _errors['odometer'],
                     keyboardType: TextInputType.number,
                     inputFormatterAllowed: Validators.isDigitsOnly,
@@ -197,6 +203,8 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
                     label: 'Registration Number',
                     placeholder: 'Enter registration number',
                     controller: _regNoController,
+                    icon: Icons.description_outlined,
+                    suffixIcon: Icons.directions_car,
                     error: _errors['registrationNumber'],
                     inputFormatterAllowed: Validators.isPlateChar,
                     textCapitalization: TextCapitalization.characters,
@@ -206,6 +214,7 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
                     placeholder: 'Select state',
                     value: _state,
                     items: _indianStates,
+                    icon: Icons.event_note_outlined,
                     error: _errors['state'],
                     onChanged: (v) => setState(() {
                       _state = v;
@@ -217,76 +226,73 @@ class _OwnerVehicleDetailsPageState extends ConsumerState<OwnerVehicleDetailsPag
                     value: _registrationDate,
                     error: _errors['registrationDate'],
                     format: 'dd-MM-yyyy',
+                    icon: Icons.event_outlined,
                     onTap: _pickRegistrationDate,
                   ),
-                  _DropdownField(
-                    label: 'Select Product',
-                    placeholder: 'Select product',
-                    value: _product,
-                    items: _products,
-                    error: _errors['product'],
-                    onChanged: (v) => setState(() {
-                      _product = v;
-                      _errors['product'] = null;
-                    }),
-                  ),
-                  _DropdownField(
-                    label: 'Select Make',
-                    placeholder: 'Select make',
-                    value: _make,
-                    items: _makes,
-                    error: _errors['make'],
-                    onChanged: (v) => setState(() {
-                      _make = v;
-                      _errors['make'] = null;
-                    }),
-                  ),
-                  _DropdownField(
-                    label: 'Select Model',
-                    placeholder: 'Select model',
-                    value: _model,
-                    items: _models,
-                    error: _errors['model'],
-                    onChanged: (v) => setState(() {
-                      _model = v;
-                      _errors['model'] = null;
-                    }),
-                  ),
-                  _DropdownField(
-                    label: 'Select Variant',
-                    placeholder: 'Select variant',
-                    value: _variant,
-                    items: _variants,
-                    error: _errors['variant'],
-                    onChanged: (v) => setState(() {
-                      _variant = v;
-                      _errors['variant'] = null;
-                    }),
-                  ),
-                  _DateField(
-                    label: 'Select Manufacturing Year',
-                    value: _manufacturingYear,
-                    error: _errors['manufacturingYear'],
-                    format: 'MM-yyyy',
-                    onTap: _pickManufacturingYear,
-                  ),
-                  const SizedBox(height: 8),
-                  BottomButton(label: 'Submit', onPressed: _submit),
+                  const SizedBox(height: 12),
+                  _ContinueButton(onTap: _submit),
                 ],
+              ),
+              ),
               ),
             ),
           ),
+          // Footer wave + shield (baked from reference design).
+          Image.asset(
+            'assets/images/hero/owner_footer.png',
+            width: double.infinity,
+            fit: BoxFit.fitWidth,
+          ),
         ],
+        ),
       ),
     );
   }
 }
+
+/// Circular gradient icon shown to the left of each field (design mockups).
+class _CircleIcon extends StatelessWidget {
+  const _CircleIcon(this.icon);
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 42,
+      height: 42,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2CB7FF), Color(0xFF0183FE)],
+        ),
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(color: const Color(0xFF0183FE).withValues(alpha: 0.5), blurRadius: 12, offset: const Offset(0, 4), spreadRadius: -2),
+        ],
+      ),
+      child: Icon(icon, color: Colors.white, size: 20),
+    );
+  }
+}
+
+/// Field label with a red asterisk for required fields.
+Widget _fieldLabel(String label, {bool req = true}) => Text.rich(
+      TextSpan(
+        text: label,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+        children: req ? const [TextSpan(text: ' *', style: TextStyle(color: Color(0xFFFF5C5C)))] : const [],
+      ),
+    );
 
 class _Field extends StatelessWidget {
   const _Field({
     required this.label,
     required this.placeholder,
     required this.controller,
+    required this.icon,
+    this.required = true,
+    this.suffixIcon,
     this.error,
     this.keyboardType,
     this.maxLength,
@@ -298,6 +304,9 @@ class _Field extends StatelessWidget {
   final String label;
   final String placeholder;
   final TextEditingController controller;
+  final IconData icon;
+  final bool required;
+  final IconData? suffixIcon;
   final String? error;
   final TextInputType? keyboardType;
   final int? maxLength;
@@ -308,17 +317,25 @@ class _Field extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+          Padding(padding: const EdgeInsets.only(top: 2), child: _CircleIcon(icon)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _fieldLabel(label, req: required),
           const SizedBox(height: 5),
           TextField(
             controller: controller,
             keyboardType: keyboardType,
             maxLength: maxLength,
             textCapitalization: textCapitalization,
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 15),
+            cursorColor: const Color(0xFF2CB7FF),
             inputFormatters: inputFormatterAllowed == null
                 ? null
                 : [
@@ -331,42 +348,64 @@ class _Field extends StatelessWidget {
                   ],
             decoration: InputDecoration(
               hintText: placeholder,
+              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 14),
               // A plain `prefixText` stays hidden until the field is focused,
               // so an empty Mobile Number box showed no "+91" at all. A prefix
               // widget renders unconditionally.
               prefixIcon: prefixText == null
                   ? null
                   : Padding(
-                      padding: const EdgeInsets.only(left: 16, right: 8),
-                      child: Text(
-                        prefixText!,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
+                      padding: const EdgeInsets.only(left: 14, right: 10),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            prefixText!,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const Icon(Icons.keyboard_arrow_down, size: 18, color: Color(0xFF8FB4D6)),
+                          Container(width: 1, height: 20, margin: const EdgeInsets.only(left: 8), color: const Color(0x332CB7FF)),
+                        ],
                       ),
                     ),
               prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+              suffixIcon: suffixIcon == null
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: Icon(suffixIcon, color: const Color(0xFF2CB7FF), size: 24),
+                    ),
+              suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
               counterText: '',
               filled: true,
-              fillColor: AppColors.bgInput,
+              fillColor: const Color(0xFF071A33),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6),
-                borderSide: BorderSide(color: error != null ? AppColors.statusPending : AppColors.borderInput),
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: error != null ? AppColors.statusPending : const Color(0x552CB7FF)),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6),
-                borderSide: BorderSide(color: error != null ? AppColors.statusPending : AppColors.borderInput),
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: error != null ? AppColors.statusPending : const Color(0x442CB7FF)),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Color(0xFF2CB7FF), width: 1.5),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             ),
           ),
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(error!, style: const TextStyle(color: AppColors.statusPending, fontSize: 14)),
+              child: Text(error!, style: const TextStyle(color: AppColors.statusPending, fontSize: 13)),
             ),
+        ],
+            ),
+          ),
         ],
       ),
     );
@@ -380,6 +419,7 @@ class _DropdownField extends StatelessWidget {
     required this.value,
     required this.items,
     required this.onChanged,
+    required this.icon,
     this.error,
   });
 
@@ -388,31 +428,46 @@ class _DropdownField extends StatelessWidget {
   final String? value;
   final List<String> items;
   final ValueChanged<String?> onChanged;
+  final IconData icon;
   final String? error;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
-          const SizedBox(height: 5),
+          Padding(padding: const EdgeInsets.only(top: 2), child: _CircleIcon(icon)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _fieldLabel(label),
+          const SizedBox(height: 4),
           DropdownButtonFormField<String>(
             initialValue: value,
             isExpanded: true,
-            hint: Text(placeholder, style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+            dropdownColor: const Color(0xFF0C1F38),
+            iconEnabledColor: const Color(0xFF8FB4D6),
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            hint: Text(placeholder, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 14)),
+            icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF8FB4D6)),
             items: items.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
             onChanged: onChanged,
             decoration: InputDecoration(
               filled: true,
-              fillColor: AppColors.bgInput,
+              fillColor: const Color(0xFF071A33),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(6),
-                borderSide: BorderSide(color: error != null ? AppColors.statusPending : AppColors.borderInput),
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: error != null ? AppColors.statusPending : const Color(0x442CB7FF)),
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: error != null ? AppColors.statusPending : const Color(0x442CB7FF)),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             ),
           ),
           if (error != null)
@@ -420,6 +475,9 @@ class _DropdownField extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Text(error!, style: const TextStyle(color: AppColors.statusPending, fontSize: 14)),
             ),
+        ],
+            ),
+          ),
         ],
       ),
     );
@@ -432,6 +490,7 @@ class _DateField extends StatelessWidget {
     required this.value,
     required this.onTap,
     required this.format,
+    required this.icon,
     this.error,
   });
 
@@ -439,33 +498,40 @@ class _DateField extends StatelessWidget {
   final DateTime? value;
   final VoidCallback onTap;
   final String format;
+  final IconData icon;
   final String? error;
 
   @override
   Widget build(BuildContext context) {
     final text = value == null ? '' : DateFormat(format).format(value!);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
-          const SizedBox(height: 5),
+          Padding(padding: const EdgeInsets.only(top: 2), child: _CircleIcon(icon)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _fieldLabel(label),
+          const SizedBox(height: 4),
           InkWell(
             onTap: onTap,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               decoration: BoxDecoration(
-                color: AppColors.bgInput,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: error != null ? AppColors.statusPending : AppColors.borderInput),
+                color: const Color(0xFF071A33),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: error != null ? AppColors.statusPending : const Color(0x442CB7FF)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(text.isEmpty ? '' : text,
-                      style: TextStyle(fontSize: 14, color: text.isEmpty ? AppColors.textSecondary : AppColors.textPrimary)),
-                  const Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.textSecondary),
+                  Text(text.isEmpty ? 'Select date' : text,
+                      style: TextStyle(fontSize: 14, color: text.isEmpty ? Colors.white.withValues(alpha: 0.55) : AppColors.textPrimary)),
+                  const Icon(Icons.calendar_month, size: 18, color: Color(0xFF2CB7FF)),
                 ],
               ),
             ),
@@ -481,6 +547,65 @@ class _DateField extends StatelessWidget {
               child: Text(error!, style: const TextStyle(color: AppColors.statusPending, fontSize: 14)),
             ),
         ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Continue" button matching the design: a wide blue-gradient pill with a
+/// circular arrow badge and a trailing chevron.
+class _ContinueButton extends StatelessWidget {
+  const _ContinueButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 52,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0xFF0057FF), Color(0xFF0095FF), Color(0xFF00C2FF)],
+          ),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0095FF).withValues(alpha: 0.5),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+              spreadRadius: -2,
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.6),
+              ),
+              child: const Icon(Icons.arrow_forward, color: Colors.white, size: 16),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Continue',
+              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.chevron_right, color: Colors.white, size: 20),
+          ],
+        ),
       ),
     );
   }
