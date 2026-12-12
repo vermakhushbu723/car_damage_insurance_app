@@ -10,44 +10,25 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/orientation.dart';
 import '../../../../core/widgets/depth.dart';
 import '../../../../core/widgets/image_header.dart';
-import '../../data/vehicle_assets.dart';
-import '../../domain/vehicle_category.dart';
 import '../../domain/workflow_option.dart';
 import '../../state/claim_flow_provider.dart';
 
 class _Section {
-  const _Section(this.label, this.prefix, this.guides);
+  const _Section(this.label, this.prefix, this.guideAsset);
   final String label;
   final String prefix;
 
-  /// Angles a surveyor is expected to shoot for this side, as
-  /// `(angleId, caption)`. Rendered as always-visible reference thumbnails
-  /// so it stays clear *which* shots this section wants -- they are a
-  /// guide, not captured output, so they never get replaced by the photos.
-  final List<(String, String)> guides;
+  /// A real reference photo-strip of this side of the car, shown so it stays
+  /// clear *which* shots this section wants. It is a guide, not captured
+  /// output, so it never gets replaced by the photos the surveyor takes.
+  final String guideAsset;
 }
 
 const _sections = [
-  _Section('Front side', 'front', [
-    ('front-lh', 'Front Left'),
-    ('front-side', 'Front'),
-    ('front-rh-side', 'Front Right'),
-  ]),
-  _Section('Left side', 'lh', [
-    ('front-lh', 'Front Left'),
-    ('lh-side', 'Left'),
-    ('rear-lh-side', 'Rear Left'),
-  ]),
-  _Section('Right side', 'rh', [
-    ('front-rh-side', 'Front Right'),
-    ('rh-side', 'Right'),
-    ('rear-rh-side', 'Rear Right'),
-  ]),
-  _Section('Rear side', 'rear', [
-    ('rear-lh-side', 'Rear Left'),
-    ('rear-side', 'Rear'),
-    ('rear-rh-side', 'Rear Right'),
-  ]),
+  _Section('Front side', 'front', 'assets/images/vehicles/car/guide_front.png'),
+  _Section('Left side', 'lh', 'assets/images/vehicles/car/guide_left.png'),
+  _Section('Right side', 'rh', 'assets/images/vehicles/car/guide_right.png'),
+  _Section('Rear side', 'rear', 'assets/images/vehicles/car/guide_rear.png'),
 ];
 
 /// Port of `AddDamagePhotosPage.jsx` (Group 1 workflow branch).
@@ -59,12 +40,6 @@ class AddDamagePhotosPage extends ConsumerStatefulWidget {
 }
 
 class _AddDamagePhotosPageState extends ConsumerState<AddDamagePhotosPage> {
-  /// Section prefix -> index of the reference shot the surveyor tapped.
-  /// Damage close-ups are taken *per portion*, so the capture button has to
-  /// know which portion of the side is being shot. Defaults to the first
-  /// reference so the button is never dead.
-  final Map<String, int> _selectedGuide = {};
-
   @override
   void initState() {
     super.initState();
@@ -104,7 +79,6 @@ class _AddDamagePhotosPageState extends ConsumerState<AddDamagePhotosPage> {
   Widget build(BuildContext context) {
     final flow = ref.watch(claimFlowProvider);
     final photos = flow.photos;
-    final category = flow.ownerVehicleDetails.vehicleCategory;
     final additionalPhotos = photos.entries.where((e) => e.key.startsWith('additional-damage')).toList();
     final completedCount = _sections.where((s) => _photosForPrefix(photos, s.prefix).isNotEmpty).length;
     final totalCount = _sections.length + 1;
@@ -190,11 +164,8 @@ class _AddDamagePhotosPageState extends ConsumerState<AddDamagePhotosPage> {
                       for (final section in _sections)
                         _PhotoSection(
                           label: section.label,
-                          guides: section.guides,
-                          category: category,
+                          guideAsset: section.guideAsset,
                           photos: _photosForPrefix(photos, section.prefix).map((e) => e.value).toList(),
-                          selectedGuide: _selectedGuide[section.prefix] ?? 0,
-                          onSelectGuide: (i) => setState(() => _selectedGuide[section.prefix] = i),
                           onCapture: () => _addPhoto(section.prefix),
                         ),
                     ],
@@ -331,20 +302,14 @@ class _GradientButton extends StatelessWidget {
 class _PhotoSection extends StatelessWidget {
   const _PhotoSection({
     required this.label,
-    required this.guides,
-    required this.category,
+    required this.guideAsset,
     required this.photos,
-    required this.selectedGuide,
-    required this.onSelectGuide,
     required this.onCapture,
   });
 
   final String label;
-  final List<(String, String)> guides;
-  final VehicleCategory category;
+  final String guideAsset;
   final List<String> photos;
-  final int selectedGuide;
-  final ValueChanged<int> onSelectGuide;
   final VoidCallback onCapture;
 
   @override
@@ -355,70 +320,25 @@ class _PhotoSection extends StatelessWidget {
         children: [
           Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
           const SizedBox(height: 10),
-          // Reference shots for this side. These stay put no matter how many
-          // photos are taken -- the captured ones stack up underneath.
-          Row(
-            children: [
-              for (final (i, (angleId, caption)) in guides.indexed)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: GestureDetector(
-                      onTap: () => onSelectGuide(i),
-                      child: Column(
-                        children: [
-                          Container(
-                            height: 58,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: i == selectedGuide ? const Color(0xFF12447F) : const Color(0xFF0A2548),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: i == selectedGuide ? const Color(0xFF2CB7FF) : const Color(0x332CB7FF),
-                                width: i == selectedGuide ? 2 : 1,
-                              ),
-                              boxShadow: i == selectedGuide
-                                  ? [
-                                      BoxShadow(
-                                        color: const Color(0xFF2CB7FF).withValues(alpha: 0.5),
-                                        blurRadius: 12,
-                                        spreadRadius: -2,
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            padding: const EdgeInsets.all(5),
-                            child: ColorFiltered(
-                              colorFilter: ColorFilter.mode(
-                                i == selectedGuide ? const Color(0xFF8FD3FF) : const Color(0xFF5B9BD9),
-                                BlendMode.srcIn,
-                              ),
-                              child: Image.asset(
-                                VehicleAssets.angleImage(category, angleId),
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, _, _) =>
-                                    const Icon(Icons.directions_car, color: Color(0xFF8FD3FF)),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            caption,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: i == selectedGuide ? FontWeight.bold : FontWeight.w500,
-                              color: i == selectedGuide ? const Color(0xFF2CB7FF) : Colors.white.withValues(alpha: 0.7),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+          // Real reference strip for this side -- shows exactly which photos
+          // to take (front / right / rear etc). Stays put as shots are added.
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0A2548),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0x332CB7FF)),
+            ),
+            padding: const EdgeInsets.all(8),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                guideAsset,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) =>
+                    const Icon(Icons.directions_car, color: Color(0xFF8FD3FF)),
+              ),
+            ),
           ),
           const SizedBox(height: 10),
           if (photos.isNotEmpty)
@@ -452,7 +372,7 @@ class _PhotoSection extends StatelessWidget {
             ),
           _GradientButton(
             icon: Icons.camera_alt_outlined,
-            label: 'Capture ${guides[selectedGuide.clamp(0, guides.length - 1)].$2}',
+            label: 'Capture',
             onTap: onCapture,
           ),
         ],
